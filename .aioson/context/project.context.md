@@ -1,14 +1,14 @@
 ---
-project_name: "Clave"
+project_name: "NoteOn"
 project_type: "web_app"
 profile: "developer"
 framework: "Node"
-framework_installed: false
+framework_installed: true
 classification: "MICRO"
 interaction_language: "pt-BR"
 conversation_language: "pt-BR"
 design_skill: "interface-design"
-test_runner: ""
+test_runner: "vitest"
 auto_handoff: true
 web3_enabled: false
 web3_networks: ""
@@ -23,11 +23,11 @@ generated_at: "2026-08-15T06:39:02.351Z"
 # Project Context
 
 ## Stack
-- Backend: Node
-- Frontend: 
-- Database: 
-- Auth: 
-- UI/UX: 
+- Backend: Node + Express 5 + better-sqlite3
+- Frontend: React 19 + Vite 7 + zustand
+- Database: SQLite local em data/, migrações aditivas por PRAGMA user_version
+- Auth: nenhum (app local do AIOSON Play, sem aioson-auth)
+- UI/UX: design system próprio em src/ui (tokens, Modal, Toast, motion)
 
 ## Services
 - Queues: 
@@ -47,7 +47,9 @@ generated_at: "2026-08-15T06:39:02.351Z"
 - RPC provider: [not applicable]
 
 ## Installation commands
-[add commands here]
+- `pnpm install`
+- `pnpm dev` (backend + frontend)
+- `pnpm test` (vitest) · `pnpm test:e2e` (playwright)
 
 ## Notes
 - [none]

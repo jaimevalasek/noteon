@@ -3,13 +3,13 @@ import {
   localMediaUrl,
   resolveFileSource,
   resolveVideoSource
-} from '../../src/features/attachments/videoSource';
+} from '../../src/features/media/videoSource';
 
-describe('AC-clave-25 — o vídeo aceita arquivo local e URL web/YouTube', () => {
+describe('AC-noteon-23 — a mídia aceita arquivo local e URL web/YouTube', () => {
   it('caminho relativo vira URL same-origin da pasta de mídia do app', () => {
-    expect(resolveVideoSource('curva-ao-vivo.webm')).toEqual({
+    expect(resolveVideoSource('aula-01.webm')).toEqual({
       kind: 'local',
-      url: '/api/media/curva-ao-vivo.webm'
+      url: '/api/media/aula-01.webm'
     });
   });
 
@@ -24,18 +24,18 @@ describe('AC-clave-25 — o vídeo aceita arquivo local e URL web/YouTube', () =
 
   it('reconhece as formas do YouTube e devolve o embed', () => {
     const cases = [
-      'https://youtube.com/watch?v=clave123',
-      'https://www.youtube.com/watch?v=clave123&t=30s',
-      'https://youtu.be/clave123',
-      'https://www.youtube.com/embed/clave123',
-      'https://www.youtube.com/shorts/clave123'
+      'https://youtube.com/watch?v=noteon123',
+      'https://www.youtube.com/watch?v=noteon123&t=30s',
+      'https://youtu.be/noteon123',
+      'https://www.youtube.com/embed/noteon123',
+      'https://www.youtube.com/shorts/noteon123'
     ];
     for (const raw of cases) {
       const source = resolveVideoSource(raw);
       expect(source, raw).toMatchObject({
         kind: 'youtube',
-        videoId: 'clave123',
-        url: 'https://www.youtube-nocookie.com/embed/clave123'
+        videoId: 'noteon123',
+        url: 'https://www.youtube-nocookie.com/embed/noteon123'
       });
     }
   });
@@ -48,6 +48,6 @@ describe('AC-clave-25 — o vídeo aceita arquivo local e URL web/YouTube', () =
 
   it('imagem e arquivo seguem a mesma regra, sem o caso do YouTube', () => {
     expect(resolveFileSource('print.png')).toEqual({ kind: 'local', url: '/api/media/print.png' });
-    expect(resolveFileSource('https://youtu.be/clave123')).toMatchObject({ kind: 'web' });
+    expect(resolveFileSource('https://youtu.be/noteon123')).toMatchObject({ kind: 'web' });
   });
 });

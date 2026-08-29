@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Roteador por hash — o mesmo do protótipo aprovado. Rotas em inglês
- * (`source-code-language-convention.md`); o vocabulário do produto vive nas
- * strings de interface.
+ * Roteador por hash. Rotas em inglês (`source-code-language-convention.md`); o
+ * vocabulário do produto vive nas strings de interface.
  */
-export type RouteName = 'rundowns' | 'board' | 'stage' | 'library' | 'report';
+export type RouteName = 'noteons' | 'noteon';
 
 export interface Route {
   name: RouteName;
   arg: string | null;
-  /** Parâmetros de consulta da rota — o Palco carrega o id da execução aqui. */
   params: Record<string, string>;
 }
 
-const KNOWN: RouteName[] = ['rundowns', 'board', 'stage', 'library', 'report'];
+const KNOWN: RouteName[] = ['noteons', 'noteon'];
 
+/** Hash desconhecido devolve `null`; o casco cai no catálogo. */
 export function parseHash(hash: string): Route | null {
   const cleaned = hash.replace(/^#\/?/, '');
   if (!cleaned) return null;
@@ -44,9 +43,12 @@ export function useRoute(): Route | null {
 }
 
 export const routes = {
-  rundowns: () => '/rundowns',
-  board: (rundownId: string) => `/board/${rundownId}`,
-  stage: (rundownId: string) => `/stage/${rundownId}`,
-  library: () => '/library',
-  report: (runId: string) => `/report/${runId}`
+  /**
+   * O catálogo, opcionalmente num workspace. O workspace ativo mora na rota, e
+   * não em estado de sessão: recarregar reabre onde o autor estava, e o link
+   * volta para o mesmo espaço.
+   */
+  noteons: (workspaceId?: string) =>
+    workspaceId ? `/noteons?workspace=${encodeURIComponent(workspaceId)}` : '/noteons',
+  noteon: (noteonId: string) => `/noteon/${noteonId}`
 };

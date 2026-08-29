@@ -1,8 +1,10 @@
-/* Tokens — AIOSON Design-DNA v1 "Tinta & Ouro", porte do bloco `:root` do
-   protótipo aprovado (.aioson/briefings/clave/prototype.html) e de identity.md.
-   Registro estético: Constructed — a tipografia é a composição, profundidade só
-   por linhas, movimento mecânico curto. Ouro = marca / ação primária / gate.
-   Cor codifica tipo de bloco: nenhum tipo toma o ouro para si. */
+/* Tokens do NoteOn. Registro estético: a tipografia é a composição, profundidade
+   só por linhas, movimento mecânico curto. O âmbar é a marca e a ação primária;
+   nenhum outro elemento o toma para si.
+
+   Peso tipográfico tem papel fixo, nunca textura (learnings/gotchas/
+   peso-tipografico-vira-textura.md): 400 corpo · 500 estrutura e voz da máquina
+   · 600 hierarquia. Negrito acima disso é escolha de conteúdo do autor. */
 :root {
   --tinta: #0b0a08;
   --tinta-2: #161310;
@@ -16,16 +18,20 @@
   --linha-fraca: rgba(224, 203, 163, 0.09);
   --ouro: #e8ba52;
 
-  /* Mapa tipo→metal (fonte única em src/ui/typeColors.ts) */
-  --tema: #d8895b;
-  --midia: #b49bd8;
-  --interacao: #c9697a;
-  --convidado: #b3c2d6;
-  --resgate: #6ec6a2;
-
   --perigo: #e25d5d;
   --erro: #e25d5d;
   --ok: #6ec6a2;
+
+  /* Conjunto fechado das cores de destaque do catálogo (RULE-highlight-06).
+     Todas nascem da paleta quente-escura e foram escolhidas para se distinguir
+     entre si sobre `--tinta`. `--perigo` fica fora de propósito: ele já significa
+     exclusão em todo modal do produto, e reusá-lo para prioridade tornaria os
+     dois ilegíveis. */
+  --highlight-gold: #e8ba52;
+  --highlight-green: #6ec6a2;
+  --highlight-sky: #74b3d8;
+  --highlight-lilac: #b295d6;
+  --highlight-smoke: #a89c86;
 
   --font-display: Inter, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   --font-corpo: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
@@ -173,8 +179,8 @@ strong {
   filter: brightness(1.1);
 }
 
-/* Ação primária e gate: o ouro é a batuta */
-.btn-ar {
+/* Ação primária e gate */
+.btn-primary {
   font-weight: 600;
   background-color: #e8ba52;
   background-image: linear-gradient(110deg, #e8ba52 0%, #f6d98a 45%, #e8ba52 62%);
@@ -185,33 +191,33 @@ strong {
   transition: background-position 0.45s ease, filter 0.15s;
 }
 
-.btn-ar:hover {
+.btn-primary:hover {
   background-position: 95% 0;
   filter: none;
 }
 
-.btn-ar:hover,
-.btn-ar:focus-visible {
+.btn-primary:hover,
+.btn-primary:focus-visible {
   color: var(--tinta);
 }
 
-.btn-ar[disabled] {
+.btn-primary[disabled] {
   opacity: 0.4;
   cursor: not-allowed;
   filter: none;
 }
 
-.btn-fantasma {
+.btn-ghost {
   border: 1px solid var(--linha);
   color: var(--giz);
 }
 
-.btn-fantasma:hover {
+.btn-ghost:hover {
   border-color: var(--linha-2);
   filter: none;
 }
 
-.btn-perigo {
+.btn-danger {
   background: var(--perigo);
   color: var(--tinta);
 }
@@ -255,10 +261,6 @@ strong {
 
 .vazio p {
   max-width: 420px;
-  margin: 0 auto 18px;
-}
-
-.vazio .pauta-vazia-svg {
   margin: 0 auto 18px;
 }
 

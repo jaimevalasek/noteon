@@ -1,0 +1,133 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:28fd4fee3fe9a9751fae124a8db9f8214c37bec55a768c722765f23e117ada0c",
+  "feature_slug": "highlight",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-highlight.md",
+    "sha256": "e32e3fdb9c92edbb2f0d04cacd0b3255dd2de2b7b2b0a3b47710f8b11f17ccb4"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "Revisao independente do PRD highlight, sem briefing (fonte e a mensagem do dono de 2026-08-27 mais tres decisoes que ele tomou sobre alternativas que mudavam o modelo de dados). Cinco reparos aplicados em place: ambiguidade de cardinalidade no rotulo, guarda de cor so na tela, movimento de faixa sem criterio, e dois estados materiais da superficie nova sem criterio nenhum (carregamento/erro da configuracao e chegada da lista ja pintada). A revisao declarada de AC-noteon-01 foi conferida contra a feature fechada e esta correta e limitada. prototype:check not_applicable, kind=prd OK, tier MEDIUM confirmado com 19 ACs sobre 4 CAPs. Tres conferencias fecharam sem reparo e por isso nao entram como achado. (1) A revisao declarada de AC-noteon-01 foi lida contra a feature fechada e arquivada: so a metade da ordenacao muda, nome/capa/convite seguem intactos, e AC-highlight-05 fecha a regressao exigindo que catalogo sem destaque tenha a ordem anterior. (2) O escopo especulativo ficou fora com motivo em cada item: posicao manual e arrastar (escolha do dono), cor por NoteOn, cor livre, filtro, destaque nas linhas da estrutura, icone/emoji e historico. (3) Vinculo de prototipo conferido em not_applicable com identidade none; as referencias de .aioson/briefings/clave/** estao registradas como exclusao historica com dono e estado, e a rota visual e intent-first sobre src/ui/ com anti-objetivos declarados, entre eles nao reusar --perigo como cor de prioridade.",
+  "findings": [
+    {
+      "id": "SHELDON-HIGHLIGHT-001",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "RULE-highlight-04 dizia 'Rotulo aceita de 1 a 24 caracteres' e, na mesma linha, 'Rotulo proprio vazio significa usa o padrao do nivel'. Os dois campos tem cardinalidade diferente — o rotulo do nivel e obrigatorio, o do NoteOn e opcional — e a regra unica produziria um validador errado: ou recusaria o vazio que o produto usa como 'sem sobrescrita', ou aceitaria nivel sem rotulo. Reparado em place separando as duas cardinalidades na propria regra.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "RULE-highlight-04 agora distingue o rotulo obrigatorio do nivel (1 a 24) do rotulo opcional do NoteOn (vazio = usa o padrao), e AC-highlight-07 e AC-highlight-09 cobrem os dois casos separadamente"
+        }
+      ],
+      "impact": "Sem a separacao, o validador nasce errado nos dois sentidos possiveis: recusando o rotulo proprio vazio que o produto usa como \"sem sobrescrita\", ou aceitando um nivel sem rotulo nenhum, que RULE-highlight-07 proibe implicitamente ao dizer que so o normal nao tem rotulo.",
+      "recommendation": "Manter as duas cardinalidades explicitas na regra e uma AC por caso: AC-highlight-07 para o rotulo obrigatorio do nivel, AC-highlight-09 para o opcional do NoteOn.",
+      "alternatives": [
+        "Tratar rotulo proprio vazio como \"sem rotulo\" e obrigar o autor a apagar pelo botao nomeado. Rejeitado: transformaria cada volta ao padrao do nivel numa exclusao, contra RULE-highlight-05."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum. As duas cardinalidades ficam verificaveis por teste de validacao separado."
+    },
+    {
+      "id": "SHELDON-HIGHLIGHT-002",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "AC-highlight-11 fechava a cor apenas na tela ('nao existe campo de cor livre'). Uma guarda so de interface nao prova capacidade: e exatamente o padrao que o proprio projeto ja rejeitou em AC-noteon-25, onde o link invalido e recusado na linha E de novo pelo servidor. Sem recusa no servidor, qualquer escrita fora da tela grava cor arbitraria e a paleta fechada deixa de ser invariante. Reparado: o criterio agora exige a recusa do servidor nomeando o campo, e a evidencia passou de validacao para teste de API.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "AC-highlight-11 exige recusa do servidor para cor fora do conjunto; espelha a disciplina de AC-noteon-03 e AC-noteon-25"
+        }
+      ],
+      "impact": "Cor arbitraria gravada por qualquer escrita fora da tela quebra a paleta fechada, que e a unica coisa que mantem a lista legivel sobre o fundo escuro. E a invariante deixaria de ser invariante sem ninguem perceber, porque a tela continuaria oferecendo so as cores certas.",
+      "recommendation": "Exigir a recusa no servidor nomeando o campo, como AC-noteon-25 ja faz com o link de midia, e mover a evidencia de teste de validacao para teste de API.",
+      "alternatives": [
+        "Confiar so na tela por ser app local de um usuario. Rejeitado: o proprio projeto ja decidiu o contrario para capa e midia, e a rota HTTP existe e e alcancavel."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "O conjunto exato de cores fica aberto em Q1, mas a recusa do servidor vale para qualquer conjunto que o Planner fixe."
+    },
+    {
+      "id": "SHELDON-HIGHLIGHT-003",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "AC-highlight-01 provava que a escolha do nivel grava e sobrevive ao reload, mas nao dizia o que o autor ve no instante do clique. O produto inteiro promete gravacao automatica com resultado imediato (RULE-noteon-13), e a ordenacao por destaque so entrega valor se o NoteOn se recoloca na hora. Sem isso, um DEV poderia gravar e so reordenar no proximo carregamento, satisfazendo a letra do criterio e nao o comportamento. Reparado: o criterio agora exige o movimento de faixa sem recarregar.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "AC-highlight-01 exige que escolher o nivel mova o NoteOn para a faixa na hora, sem recarregar"
+        }
+      ],
+      "impact": "O valor inteiro da feature esta na lista se reorganizar quando o autor marca. Um criterio que so exige persistencia aceitaria uma entrega em que o NoteOn so muda de lugar no proximo carregamento, o que o autor leria como \"nao funcionou\".",
+      "recommendation": "Exigir o movimento de faixa na hora, sem recarregar, dentro do proprio AC-highlight-01.",
+      "alternatives": [
+        "Criar uma AC separada so para o movimento. Rejeitado: separar o gravar do resultado visivel e o que abriu a brecha; o criterio precisa carregar os dois."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum."
+    },
+    {
+      "id": "SHELDON-HIGHLIGHT-004",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "A configuracao dos niveis e uma superficie nova que le dados, e nenhum criterio cobria carregamento nem falha de leitura dela. A feature anterior fechou os dois estados equivalentes do catalogo em AC-noteon-33 e AC-noteon-35; deixar a superficie nova sem eles seria perda silenciosa, ainda mais grave aqui porque campo de rotulo em branco durante o carregamento parece rotulo apagado, e o produto trata apagar como acao destrutiva nomeada (RULE-highlight-05). Reparado com AC-highlight-17 e BR-highlight-11.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "AC-highlight-17 exige esqueleto no carregamento e aviso com repetir na falha; BR-highlight-11 nomeia a condicao"
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/done/noteon/prd-noteon.md",
+          "detail": "AC-noteon-33 e AC-noteon-35 sao o precedente do projeto para os mesmos dois estados no catalogo"
+        }
+      ],
+      "impact": "Campo de rotulo em branco durante o carregamento e indistinguivel de rotulo apagado. Num produto que trata apagar como acao destrutiva nomeada, isso faz o autor acreditar que perdeu configuracao e reescrever por cima, ou pior, desconfiar do que ja gravou.",
+      "recommendation": "Fechar os dois estados com AC-highlight-17 e nomear a condicao em BR-highlight-11, no mesmo desenho que AC-noteon-33 e AC-noteon-35 ja provaram no catalogo.",
+      "alternatives": [
+        "Deferir os estados por a superficie ser pequena. Rejeitado: o contrato de aprovacao exige criterio ou deferimento registrado para cada estado material, e um deferimento aqui deixaria QA sem o que verificar numa superficie que le dados."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Se a configuracao vier junto da lista numa consulta so, o estado de carregamento proprio pode nao existir na pratica. O criterio continua valido: ele descreve o que a tela mostra, nao quantas consultas o Planner escolhe."
+    },
+    {
+      "id": "SHELDON-HIGHLIGHT-005",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "A lista precisa de faixa, cor e rotulo para pintar uma linha, e esses dados podem chegar em momentos diferentes dos NoteOns. Nenhum criterio proibia o estado intermediario em que a lista aparece sem destaque e se recoloca depois — o mesmo salto de layout que AC-noteon-35 ja proibia no catalogo. Reparado com AC-highlight-18 e BR-highlight-12, que fecham a condicao sem prescrever como o dado chega (uma consulta ou duas fica com o Planner).",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "AC-highlight-18 exige a lista ja pintada, sem NoteOn que pule de posicao ou de cor depois"
+        }
+      ],
+      "impact": "A lista pintar sem destaque e se recolocar depois e exatamente o salto de layout que AC-noteon-35 ja proibiu no mesmo catalogo. Alem do desconforto, o autor pode clicar em Abrir na linha errada durante o salto.",
+      "recommendation": "Fechar a condicao em AC-highlight-18 e BR-highlight-12, sem prescrever se o dado vem numa consulta ou em duas.",
+      "alternatives": [
+        "Aceitar o salto e cobri-lo com animacao. Rejeitado: colidiria com AC-highlight-15, que exige a mudanca de faixa sem animacao em prefers-reduced-motion."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "A forma de evitar o salto e decisao do Planner. O criterio mede o resultado na tela, que e o que QA consegue provar."
+    }
+  ],
+  "completed_at": "2026-08-27T18:05:00.000Z"
+}

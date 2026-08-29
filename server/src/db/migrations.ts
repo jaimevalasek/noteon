@@ -1,14 +1,32 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import type { Database } from './database.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+/**
+ * O workspace que a migração 5 cria para recolher os NoteOns que já existiam.
+ * O texto nasce aqui, e não no vocabulário da interface, porque quem escreve é
+ * a migração — o mesmo lugar de onde saem os rótulos dos níveis de destaque.
+ */
+const DEFAULT_WORKSPACE_TITLE = 'Meus cursos';
+const DEFAULT_WORKSPACE_DESCRIPTION =
+  'O espaço padrão do NoteOn. Renomeie, escreva o que ele guarda, ou crie outros ao lado.';
+
 interface Migration {
   version: number;
   name: string;
   apply(db: Database): void;
+}
+
+/** Acrescenta a coluna só quando ela ainda não existe: `ADD COLUMN` do SQLite
+ * não aceita `IF NOT EXISTS` e derruba a migração inteira na segunda passada. */
+function addColumn(db: Database, table: string, column: string, definition: string): void {
+  const columns = db.all<{ name: string }>(`PRAGMA table_info(${table})`);
+  if (columns.some((entry) => entry.name === column)) return;
+  db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
 }
 
 /**
@@ -31,6 +49,10 @@ function readSchemaSql(): string {
 /**
  * Migrações versionadas por `PRAGMA user_version`, sempre aditivas. Cada entrada
  * roda uma única vez, em ordem, dentro de uma transação.
+ *
+ * O NoteOn sobe com banco próprio e vazio (RULE-noteon-12): o arquivo nasce em
+ * `user_version = 0` e esta única migração cria o schema do produto. Nenhuma
+ * tabela de outro domínio chega a existir, então não há o que derrubar aqui.
  */
 export const MIGRATIONS: Migration[] = [
   {
@@ -42,59 +64,163 @@ export const MIGRATIONS: Migration[] = [
   },
   {
     version: 2,
-    name: 'preferences',
+    name: 'highlight',
+    /**
+     * Destaque no catálogo. Aditiva sobre banco com dados: as duas colunas
+     * nascem com `DEFAULT` — o `ALTER TABLE ADD COLUMN NOT NULL` do SQLite exige
+     * um —, então todo NoteOn que já existe nasce no nível normal e sem rótulo
+     * próprio, sem perder nada (AC-highlight-16).
+     *
+     * `noteons` não ganha `CHECK` no nível porque `ALTER TABLE` não acrescenta
+     * um a tabela existente; a guarda mora em `shared/validation/highlight.ts`,
+     * antes da escrita. `highlight_tiers` nasce agora e leva o `CHECK` junto.
+     */
     apply(db) {
+      // `ADD COLUMN` não tem `IF NOT EXISTS` no SQLite, e a migração precisa
+      // aguentar rodar duas vezes como a versão 1 aguenta: `runMigrations` é
+      // chamado a cada boot, e o próprio teste de backup reaplica a cadeia.
+      addColumn(db, 'noteons', 'highlight', 'INTEGER NOT NULL DEFAULT 0');
+      addColumn(db, 'noteons', 'highlight_label', "TEXT NOT NULL DEFAULT ''");
+
       db.exec(`
-        CREATE TABLE IF NOT EXISTS preferences (
-          key        TEXT PRIMARY KEY,
-          value      TEXT NOT NULL,
-          updated_at TEXT NOT NULL
-        );
-      `);
-    }
-  },
-  {
-    // Pontos do bloco: o checklist que aparece no Palco conforme a live anda.
-    // Mesmo desenho de dono duplo dos anexos, para o Acervo guardar os pontos
-    // junto com o bloco promovido.
-    version: 3,
-    name: 'beats',
-    apply(db) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS beats (
-          id              TEXT PRIMARY KEY,
-          block_id        TEXT REFERENCES blocks(id) ON DELETE CASCADE,
-          library_item_id TEXT REFERENCES library_items(id) ON DELETE CASCADE,
-          text            TEXT NOT NULL,
-          image_path      TEXT NOT NULL DEFAULT '',
-          done            INTEGER NOT NULL DEFAULT 0,
-          position        INTEGER NOT NULL DEFAULT 0,
-          -- Um ponto pertence a um bloco ou a um item do acervo, nunca aos dois.
-          CHECK ((block_id IS NOT NULL) <> (library_item_id IS NOT NULL))
+        CREATE TABLE IF NOT EXISTS highlight_tiers (
+          level INTEGER PRIMARY KEY,
+          label TEXT NOT NULL,
+          color TEXT NOT NULL,
+          -- Só os dois níveis que carregam destaque: o normal é a ausência dele.
+          CHECK (level IN (1, 2)),
+          CHECK (color IN ('gold', 'green', 'sky', 'lilac', 'smoke'))
         );
 
-        CREATE INDEX IF NOT EXISTS idx_beats_block ON beats(block_id, position);
-        CREATE INDEX IF NOT EXISTS idx_beats_library_item ON beats(library_item_id, position);
+        INSERT OR IGNORE INTO highlight_tiers (level, label, color)
+        VALUES (2, 'Super destaque', 'gold'), (1, 'Destaque', 'sky');
+
+        CREATE INDEX IF NOT EXISTS idx_noteons_highlight ON noteons(highlight DESC, updated_at DESC);
       `);
-    }
-  },
-  {
-    // Sub-pontos: o ponto ganha nível (0, 1 ou 2). A árvore mora na lista plana
-    // — o pai é o ponto anterior mais próximo com nível menor —, então nada de
-    // chave estrangeira nova nem risco de órfão. Aditiva: ponto já gravado
-    // nasce no nível 0 e a leitura antiga continua idêntica.
-    version: 4,
-    name: 'beat-depth',
-    apply(db) {
-      // `ADD COLUMN` não tem `IF NOT EXISTS` no SQLite, e as migrações daqui
-      // precisam aguentar rodar de novo sobre um banco que já as tem — é o que
-      // acontece quando o `user_version` volta atrás. O PRAGMA faz o papel.
-      const columns = db.all<{ name: string }>('PRAGMA table_info(beats)');
-      if (columns.some((column) => column.name === 'depth')) return;
-      db.exec(`ALTER TABLE beats ADD COLUMN depth INTEGER NOT NULL DEFAULT 0;`);
     }
   }
 ];
+
+MIGRATIONS.push({
+  version: 3,
+  name: 'highlight-color-identifiers',
+  /**
+   * Normaliza os nomes de cor para identificadores em inglês.
+   *
+   * A versão 2 chegou a rodar num banco com os nomes em pt-BR (`ouro`, `ceu`) e
+   * com um `CHECK` que só aceitava aqueles. Editar a versão 2 depois disso não
+   * alcança quem já migrou — a convenção do projeto é aditiva justamente por
+   * isso —, e o banco antigo passaria a recusar as cores que o servidor manda.
+   *
+   * `CHECK` não se altera no lugar, então a tabela é reconstruída com a
+   * restrição certa e as linhas vêm traduzidas. Idempotente: num banco que já
+   * nasceu em inglês, a tradução não encontra nada e a reconstrução é uma cópia
+   * fiel.
+   */
+  apply(db) {
+    db.exec(`
+      CREATE TABLE highlight_tiers_next (
+        level INTEGER PRIMARY KEY,
+        label TEXT NOT NULL,
+        color TEXT NOT NULL,
+        CHECK (level IN (1, 2)),
+        CHECK (color IN ('gold', 'green', 'sky', 'lilac', 'smoke'))
+      );
+
+      INSERT INTO highlight_tiers_next (level, label, color)
+      SELECT level, label,
+        CASE color
+          WHEN 'ouro' THEN 'gold'
+          WHEN 'verde' THEN 'green'
+          WHEN 'ceu' THEN 'sky'
+          WHEN 'lilas' THEN 'lilac'
+          WHEN 'fumaca' THEN 'smoke'
+          ELSE color
+        END
+      FROM highlight_tiers;
+
+      DROP TABLE highlight_tiers;
+      ALTER TABLE highlight_tiers_next RENAME TO highlight_tiers;
+    `);
+  }
+});
+
+MIGRATIONS.push({
+  version: 4,
+  name: 'check-mode',
+  /**
+   * Modo de leitura do NoteOn e marcação da linha. Aditiva sobre banco com
+   * dados, pelo mesmo desenho da versão 2: as duas colunas nascem com `DEFAULT`
+   * — o `ALTER TABLE ADD COLUMN NOT NULL` do SQLite exige um —, então todo
+   * NoteOn que já existe nasce no modo Estrutura e toda linha nasce sem
+   * marcação, sem perder nada (AC-check-25).
+   *
+   * Nenhuma tabela nova: `EXPECTED_TABLES` fica intocado. O conjunto fechado do
+   * modo mora em `shared/validation/viewMode.ts`, antes da escrita, porque
+   * `ALTER TABLE` não acrescenta `CHECK` a tabela existente.
+   */
+  apply(db) {
+    addColumn(db, 'noteons', 'view_mode', "TEXT NOT NULL DEFAULT 'outline'");
+    addColumn(db, 'outline_nodes', 'checked', 'INTEGER NOT NULL DEFAULT 0');
+  }
+});
+
+MIGRATIONS.push({
+  version: 5,
+  name: 'workspaces',
+  /**
+   * Workspaces: o catálogo deixa de ser uma lista só e passa a ter divisões com
+   * nome e propósito escrito. Aditiva sobre banco com dados, pelo desenho das
+   * versões 2 e 4.
+   *
+   * `noteons.workspace_id` nasce vazio — `ALTER TABLE ADD COLUMN NOT NULL` do
+   * SQLite exige um `DEFAULT` — e em seguida todo NoteOn que já existe é
+   * recolhido para o workspace padrão, criado aqui. Sem esse passo o catálogo do
+   * criador abriria vazio depois de migrar.
+   *
+   * A coluna não leva `REFERENCES`: `ALTER TABLE` do SQLite não acrescenta chave
+   * estrangeira a tabela existente, pelo mesmo motivo já documentado para o
+   * `CHECK` nas migrações 2 e 4. A integridade mora em `workspaceService`, antes
+   * da escrita — criar e mover conferem o workspace, e apagar só aceita
+   * workspace vazio.
+   *
+   * Idempotente como as anteriores: a tabela usa `IF NOT EXISTS`, `addColumn`
+   * não repete a coluna, e o workspace padrão só nasce quando não há nenhum.
+   */
+  apply(db) {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS workspaces (
+        id          TEXT PRIMARY KEY,
+        title       TEXT NOT NULL,
+        -- O que este workspace guarda, escrito pelo autor. Vazio = sem descrição.
+        description TEXT NOT NULL DEFAULT '',
+        created_at  TEXT NOT NULL,
+        updated_at  TEXT NOT NULL
+      );
+    `);
+
+    addColumn(db, 'noteons', 'workspace_id', "TEXT NOT NULL DEFAULT ''");
+
+    const existing = db.get<{ total: number }>('SELECT COUNT(*) AS total FROM workspaces');
+    if (!existing?.total) {
+      const now = new Date().toISOString();
+      db.run(
+        'INSERT INTO workspaces (id, title, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+        [randomUUID(), DEFAULT_WORKSPACE_TITLE, DEFAULT_WORKSPACE_DESCRIPTION, now, now]
+      );
+    }
+
+    // Recolhe quem já existia. `WHERE workspace_id = ''` alcança só os NoteOns
+    // que a coluna acabou de criar sem dono.
+    const home = db.get<{ id: string }>('SELECT id FROM workspaces ORDER BY created_at, rowid');
+    if (home) db.run("UPDATE noteons SET workspace_id = ? WHERE workspace_id = ''", [home.id]);
+
+    // Índice só sobre `workspace_id`: o catálogo filtra por ele antes de
+    // ordenar, e compor com `highlight` acorrentaria esta migração a uma coluna
+    // que a versão 2 acrescenta — um banco que chegasse aqui sem ela quebraria.
+    db.exec('CREATE INDEX IF NOT EXISTS idx_noteons_workspace ON noteons(workspace_id);');
+  }
+});
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
@@ -124,19 +250,10 @@ export function runMigrations(db: Database, databasePath: string | null = null):
   return db.userVersion();
 }
 
-/**
- * `run_cuts` continua na lista porque continua no disco: as migrações são só
- * aditivas, e o produto simplesmente parou de escrever nela quando os trechos
- * para corte saíram do produto.
- */
+/** Tabelas do produto. `scripts/migrate-check.mjs` confere esta lista no disco. */
 export const EXPECTED_TABLES = [
-  'rundowns',
-  'library_items',
-  'blocks',
-  'attachments',
-  'beats',
-  'runs',
-  'run_steps',
-  'run_cuts',
-  'preferences'
+  'noteons',
+  'outline_nodes',
+  'highlight_tiers',
+  'workspaces'
 ] as const;

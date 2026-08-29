@@ -18,9 +18,10 @@ afterAll(async () => {
   await server.close();
 });
 
-describe('AC-clave-41 — manifest.json descreve o app real', () => {
+describe('AC-noteon-28 — manifest.json descreve o app real', () => {
   it('declara runtime node, split-stack com port_env dos dois processos e nenhum requires_services', () => {
-    expect(manifest.slug).toBe('clave');
+    expect(manifest.slug).toBe('noteon');
+    expect(manifest.name).toBe('NoteOn');
     expect(manifest.runtime).toBe('node');
     expect(manifest.stack).toBe('split');
     expect(manifest.has_api).toBe(true);
@@ -32,7 +33,7 @@ describe('AC-clave-41 — manifest.json descreve o app real', () => {
   });
 });
 
-describe('AC-clave-42 — nenhuma porta fixada no código', () => {
+describe('AC-noteon-28 — nenhuma porta fixada no código', () => {
   it('backend e frontend leem a porta do ambiente injetado pelo Play', () => {
     const serverMain = fs.readFileSync(path.resolve('server/src/main.ts'), 'utf8');
     const viteConfig = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
@@ -44,7 +45,7 @@ describe('AC-clave-42 — nenhuma porta fixada no código', () => {
   });
 });
 
-describe('AC-clave-43 — GET /api/aioson-play lista apenas rotas que existem', () => {
+describe('AC-noteon-29 — GET /api/aioson-play lista apenas rotas que existem', () => {
   it('responde com o schema de capabilities e o mesmo slug do manifesto', async () => {
     const { status, body } = await server.request<{
       slug: string;
@@ -101,7 +102,7 @@ describe('GET /api/health — probe leve para o Play', () => {
   });
 });
 
-describe('AC-clave-44 — o app abre direto no produto', () => {
+describe('AC-noteon-26 — o app abre direto no produto', () => {
   it('não existe rota de autenticação nem de configuração de binding', () => {
     const paths = registeredApiRoutes().map((route) => route.path);
     expect(paths.some((entry) => entry.includes('auth'))).toBe(false);
@@ -113,5 +114,20 @@ describe('AC-clave-44 — o app abre direto no produto', () => {
     const { status, body } = await server.request<{ code: string }>('GET', '/api/nao-existe');
     expect(status).toBe(404);
     expect(body.code).toBe('not_found');
+  });
+
+  it('corpo malformado é erro do cliente, não falha do servidor', async () => {
+    // O helper serializa o corpo, então este caso precisa do `fetch` cru: é
+    // justamente o JSON quebrado que tem de chegar ao servidor.
+    const response = await fetch(`${server.url}/api/noteons`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"title": "Curso com JSON quebrado"'
+    });
+    expect(response.status).toBe(400);
+    const body = (await response.json()) as { status: number; code: string; fields: unknown[] };
+    expect(body.code).toBe('malformed_body');
+    expect(body.status).toBe(400);
+    expect(body.fields).toEqual([]);
   });
 });

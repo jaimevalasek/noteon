@@ -1,0 +1,32 @@
+{
+  "packet_id": "sha256:04b089b35e394ee8b93c07a9bc0e096774ee64df27b8c40087ef2c173d6fe1ba",
+  "schema_version": "review-packet/v1",
+  "feature_slug": "check-mode",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-check-mode.md",
+    "sha256": "da91bb2531e847ee436e28019c68bcf270caab6959936e5018f0124d51fff1b9",
+    "bytes": 34122
+  },
+  "authorities": [
+    {
+      "kind": "project-context",
+      "path": ".aioson/context/project.context.md",
+      "sha256": "1e983a13cde72259421318a9b77d8cfd39c3148e42991a496e0e34335cf8d0c5",
+      "bytes": 1331
+    }
+  ],
+  "reference_path": ".aioson/skills/process/review-intelligence/references/specification.md",
+  "challenge_lenses": [
+    "coverage",
+    "ambiguity",
+    "edge-cases",
+    "failure-modes",
+    "ownership",
+    "verifiability"
+  ],
+  "max_passes": 2,
+  "prepared_at": "2026-08-28T05:05:34.275Z"
+}

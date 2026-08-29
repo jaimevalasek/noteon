@@ -1,80 +1,106 @@
 import { create } from 'zustand';
 import { api } from './api';
-import type { Block, RundownSummary } from '../../shared/types';
+import type { NoteOnSummary, OutlineNode } from '../../shared/types';
 
-interface RundownPayload {
-  rundown: RundownSummary;
-  blocks: Block[];
+export interface NoteOnPayload {
+  noteon: NoteOnSummary;
+  nodes: OutlineNode[];
 }
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-interface WorkspaceState {
-  /** Pauta aberta no momento — a que a Bancada, o Palco e a barra superior leem. */
-  rundown: RundownSummary | null;
-  blocks: Block[];
+/**
+ * Adota a lista do servidor preservando o objeto das linhas que não mudaram.
+ * Sem isso, cada gravação de uma linha trocaria a identidade das 300, e a
+ * memoização da linha não seguraria nada (AC-noteon-37).
+ */
+function adoptNodes(current: OutlineNode[], incoming: OutlineNode[]): OutlineNode[] {
+  const byId = new Map(current.map((node) => [node.id, node]));
+  let changed = current.length !== incoming.length;
+  const merged = incoming.map((node, index) => {
+    const previous = byId.get(node.id);
+    const same =
+      previous &&
+      previous.title === node.title &&
+      previous.depth === node.depth &&
+      previous.style === node.style &&
+      previous.styleLocked === node.styleLocked &&
+      previous.description === node.description &&
+      previous.mediaUrl === node.mediaUrl &&
+      // A marcação entra na comparação: sem ela, a linha cuja única mudança é
+      // ter sido marcada seria julgada igual, o objeto antigo seria preservado
+      // e a linha memoizada não repintaria (RULE-check-13).
+      previous.checked === node.checked &&
+      previous.position === node.position;
+    if (!same || current[index] !== previous) changed = true;
+    return same ? previous : node;
+  });
+  return changed ? merged : current;
+}
+
+/**
+ * O NoteOn aberto e a estrutura dele. O nome diz exatamente isso desde que o
+ * catálogo ganhou workspaces de verdade: um `useWorkspace` aqui seria lido como
+ * "o workspace ativo", que é outra coisa e mora no catálogo.
+ */
+interface OpenNoteOnState {
+  /** NoteOn aberto no momento — o que a estrutura e a barra superior leem. */
+  noteon: NoteOnSummary | null;
+  nodes: OutlineNode[];
   status: LoadStatus;
   error: unknown;
-  /** Carrega a pauta e marca como última usada; é o que o boot reabre. */
-  open(rundownId: string): Promise<void>;
-  /** Recarrega a pauta aberta sem mexer na marca de última usada. */
+  /** Carrega o NoteOn e a estrutura dele. */
+  open(noteonId: string): Promise<void>;
+  /** Recarrega o NoteOn aberto. */
   refresh(): Promise<void>;
-  /** Aplica uma resposta de escrita que já devolveu pauta e blocos. */
-  apply(payload: RundownPayload): void;
-  /** Troca a lista de blocos localmente (aplicação otimista do arraste). */
-  setBlocks(blocks: Block[]): void;
+  /** Aplica uma resposta de escrita que já devolveu NoteOn e linhas. */
+  applyOutline(payload: NoteOnPayload): void;
+  /** Troca a lista de linhas localmente, sem tocar no NoteOn. */
+  setNodes(nodes: OutlineNode[]): void;
   clear(): void;
 }
 
-export const useWorkspace = create<WorkspaceState>((set, get) => ({
-  rundown: null,
-  blocks: [],
+export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
+  noteon: null,
+  nodes: [],
   status: 'idle',
   error: null,
 
-  async open(rundownId) {
+  async open(noteonId) {
     set({ status: 'loading', error: null });
     try {
-      await api.post(`/api/rundowns/${rundownId}/open`);
-      const payload = await api.get<RundownPayload>(`/api/rundowns/${rundownId}`);
-      set({ rundown: payload.rundown, blocks: payload.blocks, status: 'ready', error: null });
+      const payload = await api.get<NoteOnPayload>(`/api/noteons/${noteonId}`);
+      set({ noteon: payload.noteon, nodes: payload.nodes, status: 'ready', error: null });
     } catch (error) {
-      set({ status: 'error', error });
+      set({ noteon: null, nodes: [], status: 'error', error });
     }
   },
 
   async refresh() {
-    const current = get().rundown;
+    const current = get().noteon;
     if (!current) return;
     try {
-      const payload = await api.get<RundownPayload>(`/api/rundowns/${current.id}`);
-      set({ rundown: payload.rundown, blocks: payload.blocks, status: 'ready', error: null });
+      const payload = await api.get<NoteOnPayload>(`/api/noteons/${current.id}`);
+      set({ noteon: payload.noteon, nodes: payload.nodes, status: 'ready', error: null });
     } catch (error) {
       set({ status: 'error', error });
     }
   },
 
-  apply(payload) {
-    set({ rundown: payload.rundown, blocks: payload.blocks, status: 'ready', error: null });
+  applyOutline(payload) {
+    set((state) => ({
+      noteon: payload.noteon,
+      nodes: adoptNodes(state.nodes, payload.nodes),
+      status: 'ready',
+      error: null
+    }));
   },
 
-  setBlocks(blocks) {
-    set({ blocks });
+  setNodes(nodes) {
+    set({ nodes });
   },
 
   clear() {
-    set({ rundown: null, blocks: [], status: 'idle', error: null });
+    set({ noteon: null, nodes: [], status: 'idle', error: null });
   }
 }));
-
-/** Blocos da pauta, na ordem da live (de cima para baixo). */
-export function trackBlocks(blocks: Block[]): Block[] {
-  return blocks
-    .filter((block) => block.type !== 'rescue')
-    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-}
-
-/** Cartas do deck: os blocos de resgate, fora da ordem da pauta. */
-export function rescueBlocks(blocks: Block[]): Block[] {
-  return blocks.filter((block) => block.type === 'rescue');
-}

@@ -1,22 +1,21 @@
 {
   "generator": "aioson verify:artifact@1.0.0",
   "kind": "visual",
-  "slug": "clave",
-  "root": "C:\\dev\\playapps\\aioson-crave-2",
+  "slug": "workspaces",
+  "root": "C:\\dev\\playapps\\aioson-noteon",
   "mode": "advisory",
   "ok": true,
   "blocking": false,
   "verdict": "pass",
   "issues": [],
   "warnings": [
-    "64 spacing values off the 4px grid (margin-top: 26px, padding: 7px, padding: 5px, gap: 18px, …) — systemless rhythm is the most visible amateur tell",
-    "management surface with no widget/KPI/chart markers — a management home opens with decision-driving widgets (management-home-widgets rule)",
-    "9 spaced em dash(es) across UI copy and mock content (\"`migrate-check OK — schema v${version}, ta\", \"`smoke-boot OK — porta ${port}, ${catal\", \"você escreve os pontos — as linhas que vão apar\", …) — repeated em-dash cadence is a model-writing tell; keep a deliberate few and rewrite the rest with periods, colons, or shorter sentences. Quotations stay verbatim — judge in context",
-    "declared finish never applied: @keyframes desenhar-curva — effects that exist only in the stylesheet decorate the code while the user sees flat; wire each one to a real surface or delete it. Dead declarations are not craft, and they read as leftovers in review",
-    "generation tell: 3 rule(s) ride a thick colored side border — the most recognizable generated-UI signature; carry the state in a background wash, an icon, or the tokened border system instead (status/tab/blockquote contexts are already exempt)",
-    "generation tell: 5 kicker/eyebrow label(s) directly above a heading — the heading carries its own weight; delete the label and let display scale argue. No brief earns this one back",
-    "generation tell: 1 font-size declaration(s) under 11px (10px) — functional text floors at 11px; if it matters enough to render, it matters enough to read",
-    "visual conformance NOT measured: no recorded prototype evidence for clave — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it",
+    "36 spacing values off the 4px grid (padding: 14px, gap: 2px, padding: 6px, padding-left: 9px, …) — systemless rhythm is the most visible amateur tell",
+    "5 spaced em dash(es) across UI copy and mock content (\"`migrate-check OK — schema v${version}, ta\", \"`smoke-boot OK — porta ${port}, ${catal\", \".body.fields[0].field} — ${result.body.fields[0\", …) — repeated em-dash cadence is a model-writing tell; keep a deliberate few and rewrite the rest with periods, colons, or shorter sentences. Quotations stay verbatim — judge in context",
+    "generation tell: 2 rule(s) ride a thick colored side border — the most recognizable generated-UI signature; carry the state in a background wash, an icon, or the tokened border system instead (status/tab/blockquote contexts are already exempt)",
+    "generation tell: 1 kicker/eyebrow label(s) directly above a heading — the heading carries its own weight; delete the label and let display scale argue. No brief earns this one back",
+    "generation tell: saturated display face in the display role (inter) — the faces every model reaches for by reflex, so the reader cannot tell a choice from a default; unless an extracted identity or a named brand reason pins this face, take the draw's pairing or another face with a point of view",
+    "generation tell: 2 font-size declaration(s) under 11px (10px) — functional text floors at 11px; if it matters enough to render, it matters enough to read",
+    "visual conformance NOT measured: no recorded prototype evidence for workspaces — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it",
     "cross-project palette repetition / visual fingerprint: accent hue ~85° on a dark ground resembles recent project \"aioson-com\" (Δ3°, same accent family with the ground polarity flipped) — palette, type, material and motion fingerprints are compared so sameness cannot hide behind one changed color; draw a diversified start with `aioson design:seed` (or extract an identity from the owner's references), or record why these products genuinely share the family"
   ],
   "checks": [
@@ -27,23 +26,21 @@
     }
   ],
   "metrics": {
-    "declarations": 1346,
-    "token_adherence_pct": 73,
-    "tokenized_values": 338,
-    "literal_values": 126,
-    "spacing_on_grid": 17,
-    "spacing_off_grid": 64,
+    "declarations": 818,
+    "token_adherence_pct": 80,
+    "tokenized_values": 246,
+    "literal_values": 61,
+    "spacing_on_grid": 13,
+    "spacing_off_grid": 36,
     "depth_strategies": [
-      "borders",
-      "shadows"
+      "borders"
     ],
     "depth_counts": {
-      "borders": 50,
-      "shadows": 4,
+      "borders": 27,
+      "shadows": 1,
       "blur": 0
     },
     "font_families": [
-      "georgia",
       "inter",
       "jetbrains mono"
     ],
@@ -63,44 +60,31 @@
       "undelivered_families": [],
       "delivered": true
     },
-    "max_font_size_px": 46,
-    "font_size_count": 13,
-    "fluid_type": true,
-    "keyframes": 9,
-    "animated_declarations": 12,
+    "max_font_size_px": 17,
+    "font_size_count": 8,
+    "fluid_type": false,
+    "keyframes": 3,
+    "animated_declarations": 3,
     "reduced_motion_handled": true,
     "motion": {
       "designed": true,
       "transition_only": false,
-      "transitions": 19,
-      "keyframes": 9,
+      "transitions": 20,
+      "keyframes": 3,
       "keyframe_names": [
-        "surge-ponto",
-        "surge",
-        "palavra-entra",
         "modal-entra",
-        "toast-entra",
-        "pulso-ar",
-        "brilho-sk",
-        "desenhar-curva",
-        "poeira-respira"
-      ],
-      "applied_keyframes": 8,
-      "applied_keyframe_names": [
-        "surge",
-        "modal-entra",
-        "poeira-respira",
-        "pulso-ar",
-        "palavra-entra",
-        "surge-ponto",
         "toast-entra",
         "brilho-sk"
       ],
-      "unapplied_keyframes": [
-        "desenhar-curva"
+      "applied_keyframes": 3,
+      "applied_keyframe_names": [
+        "modal-entra",
+        "toast-entra",
+        "brilho-sk"
       ],
-      "animated_declarations": 12,
-      "ambient_loops": 3,
+      "unapplied_keyframes": [],
+      "animated_declarations": 3,
+      "ambient_loops": 1,
       "signature": true,
       "signature_kinds": [
         "animated backdrop"
@@ -138,29 +122,17 @@
     "max_card_sibling_run": 0,
     "card_sibling_class": null,
     "emoji_glyphs": [],
-    "em_dash_prose": 9,
+    "em_dash_prose": 5,
     "prototype_anchors": false,
     "primary_marker": false,
     "tour_marker": false,
-    "media_elements": 5,
+    "media_elements": 2,
     "media_evidence": {
       "status": "unverified",
-      "candidates": 5,
+      "candidates": 3,
       "verified": 0,
-      "unverified": 5,
+      "unverified": 3,
       "items": [
-        {
-          "kind": "img",
-          "source": "{source.url}",
-          "verified": false,
-          "reason": "requires rendered load verification"
-        },
-        {
-          "kind": "video",
-          "source": "{source.url}",
-          "verified": false,
-          "reason": "requires rendered load verification"
-        },
         {
           "kind": "img",
           "source": "{source.url}",
@@ -183,15 +155,15 @@
     },
     "native_dialog_calls": [],
     "structured_inputs_without_semantics": [],
-    "destructive_controls": 6,
+    "destructive_controls": 5,
     "dialog_machinery": true,
     "kanban_surface": false,
-    "dnd_markers": true,
-    "management_surface": true,
+    "dnd_markers": false,
+    "management_surface": false,
     "widget_markers": false,
     "palette": {
-      "color_literals": 207,
-      "chromatic_share_pct": 40,
+      "color_literals": 168,
+      "chromatic_share_pct": 30,
       "hue_clusters": 5,
       "accent_hue": 85,
       "accent_chroma": 0.132,
@@ -204,94 +176,114 @@
       }
     },
     "tells": {
-      "active": 3,
+      "active": 4,
       "present": [
         "colored side border",
         "kicker above heading",
+        "saturated display face",
         "tiny text"
       ],
       "gradient_text": 0,
-      "colored_side_border": 3,
-      "kicker_above_heading": 5,
+      "colored_side_border": 2,
+      "kicker_above_heading": 1,
       "icon_tile_stack": 0,
       "chromatic_glow": 0,
       "block_shadow": 0,
-      "saturated_display_faces": [],
+      "saturated_display_faces": [
+        "inter"
+      ],
       "bounce_easing": 0,
-      "tiny_text": 1,
+      "tiny_text": 2,
       "buzzwords": 0,
       "negation_pivots": 0,
-      "sanctioned_faces": [
-        "inter"
-      ]
+      "sanctioned_faces": []
     },
     "surface_mode": {
-      "mode": "operate",
+      "mode": "unknown",
       "source": "detected",
-      "detected": "operate",
-      "operate_score": 6,
-      "brand_score": 1,
+      "detected": "unknown",
+      "operate_score": 2,
+      "brand_score": 0,
       "operate_signals": [
-        "management markers",
-        "data table",
-        "dense forms",
-        "board / drag-and-drop"
+        "sidebar shell",
+        "dense forms"
       ],
-      "brand_signals": [
-        "section rhythm"
-      ]
+      "brand_signals": []
     },
     "utility_classes": {
-      "tokens": 336,
+      "tokens": 147,
       "utility": 0,
       "share": 0
     },
     "craft": {
       "measured": true,
-      "mode": "operate",
-      "active_levers": 4,
-      "lever_count": 4,
+      "mode": "unknown",
+      "active_levers": 3,
+      "lever_count": 5,
       "levers": {
         "typeface": true,
+        "display_scale": false,
         "material": true,
         "motion": true,
-        "chrome": true
+        "evidence": false
       },
       "material_techniques": [
         "gradients",
-        "grain"
+        "grain",
+        "modern color"
       ],
       "material_depth": 3,
       "browser_surfaces": {
-        "count": 2,
+        "count": 3,
         "present": [
           "scrollbar",
-          ":focus-visible"
+          ":focus-visible",
+          "tabular numerals"
         ]
       },
-      "unapplied_effects": [
-        "@keyframes desenhar-curva"
-      ],
-      "gradient_count": 6,
+      "weight": {
+        "scored": true,
+        "score": 40,
+        "bar": 60,
+        "grades": {
+          "typography": 0,
+          "atmosphere": 2,
+          "motion": 1,
+          "composition": 1,
+          "media": 0
+        },
+        "signals": {
+          "hover_transforms": 0,
+          "atmospheric_layers": 1,
+          "big_blurs": 0,
+          "overlap_signals": 3,
+          "media_cover": 1,
+          "tracked_caps": 18,
+          "italic_contrast": true,
+          "weight_steps": 4
+        }
+      },
+      "unapplied_effects": [],
+      "gradient_count": 4,
       "layered_shadow_declarations": 0,
       "grain_noise": true,
       "blend_modes": 0,
       "mask_layers": 0,
-      "modern_color_functions": 0,
+      "modern_color_functions": 6,
       "background_images": 1,
-      "transition_declarations": 19,
+      "transition_declarations": 20,
       "scroll_reveal": false,
       "modern_css": [
         ":has()",
-        "fluid clamp() type",
         "aspect-ratio",
+        "oklch/color-mix",
         "popover/dialog"
       ],
       "modern_css_capabilities": {
         "features": [
           ":has()",
-          "fluid clamp() type",
           "aspect-ratio",
+          "oklch/color-mix",
           "popover/dialog"
         ],
         "capabilities": {
@@ -304,16 +296,17 @@
           },
           "responsive": {
             "present": [
-              "fluid clamp() type",
               "aspect-ratio"
             ],
-            "count": 2,
+            "count": 1,
             "active": true
           },
           "color": {
-            "present": [],
-            "count": 0,
-            "active": false
+            "present": [
+              "oklch/color-mix"
+            ],
+            "count": 1,
+            "active": true
           },
           "typography": {
             "present": [],
@@ -338,19 +331,18 @@
             "active": false
           }
         },
-        "active_capabilities": 3,
+        "active_capabilities": 4,
         "capability_count": 7
       }
     },
     "files": [
       "index.html",
-      "src/features/attachments/attachments.css",
-      "src/features/board/board.css",
-      "src/features/guide/guide.css",
-      "src/features/library/library.css",
-      "src/features/report/report.css",
-      "src/features/rundowns/rundowns.css",
-      "src/features/stage/stage.css",
+      "src/features/noteons/noteons.css",
+      "src/features/outline/lineDescription.css",
+      "src/features/outline/lineStyle.css",
+      "src/features/outline/mediaModal.css",
+      "src/features/outline/outline.css",
+      "src/features/workspaces/workspaces.css",
       "src/ui/chrome.css",
       "src/ui/fonts.css",
       "src/ui/modal.css",
@@ -365,66 +357,52 @@
       "server/src/http/apiCatalog.ts",
       "server/src/http/errors.ts",
       "server/src/main.ts",
-      "server/src/repositories/attachmentRepository.ts",
-      "server/src/repositories/beatRepository.ts",
-      "server/src/repositories/blockRepository.ts",
-      "server/src/repositories/libraryRepository.ts",
-      "server/src/repositories/preferenceRepository.ts",
-      "server/src/repositories/runRepository.ts",
-      "server/src/repositories/rundownRepository.ts",
-      "server/src/routes/attachments.ts",
-      "server/src/routes/blocks.ts",
-      "server/src/routes/library.ts",
+      "server/src/repositories/highlightRepository.ts",
+      "server/src/repositories/noteonRepository.ts",
+      "server/src/repositories/outlineRepository.ts",
+      "server/src/repositories/workspaceRepository.ts",
+      "server/src/routes/highlightTiers.ts",
       "server/src/routes/media.ts",
+      "server/src/routes/noteons.ts",
       "server/src/routes/platform.ts",
-      "server/src/routes/preferences.ts",
-      "server/src/routes/rundowns.ts",
-      "server/src/routes/runs.ts",
-      "server/src/services/blockService.ts",
-      "server/src/services/libraryService.ts",
+      "server/src/routes/workspaces.ts",
+      "server/src/services/highlightService.ts",
       "server/src/services/mediaService.ts",
-      "server/src/services/preferenceService.ts",
-      "server/src/services/reportService.ts",
-      "server/src/services/runService.ts",
-      "server/src/services/rundownService.ts",
-      "shared/time.ts",
-      "shared/track.ts",
+      "server/src/services/noteonService.ts",
+      "server/src/services/outlineService.ts",
+      "server/src/services/workspaceService.ts",
+      "shared/checkRollup.ts",
+      "shared/checkTree.ts",
       "shared/types.ts",
-      "shared/validation/attachment.ts",
-      "shared/validation/beat.ts",
-      "shared/validation/block.ts",
-      "shared/validation/libraryItem.ts",
+      "shared/validation/highlight.ts",
+      "shared/validation/lineStyle.ts",
+      "shared/validation/noteon.ts",
+      "shared/validation/outline.ts",
       "shared/validation/result.ts",
-      "shared/validation/rundown.ts",
+      "shared/validation/viewMode.ts",
+      "shared/validation/workspace.ts",
       "src/App.tsx",
       "src/core/api.ts",
       "src/core/router.ts",
       "src/core/store.ts",
       "src/core/vocabulary.ts",
-      "src/features/attachments/AttachmentViewer.tsx",
-      "src/features/attachments/PrivatePanel.tsx"
+      "src/features/media/videoSource.ts",
+      "src/features/noteons/CoverThumb.tsx",
+      "src/features/noteons/HighlightBadge.tsx",
+      "src/features/noteons/HighlightColorPicker.tsx",
+      "src/features/noteons/HighlightPicker.tsx",
+      "src/features/noteons/HighlightTiersForm.tsx",
+      "src/features/noteons/NoteOnForm.tsx",
+      "src/features/noteons/NoteOnListPage.tsx",
+      "src/features/outline/CheckLine.tsx",
+      "src/features/outline/LineDescription.tsx"
     ],
     "corpus": {
       "documents": 1,
-      "stylesheets": 12,
-      "components": 84,
-      "files_total": 97,
+      "stylesheets": 11,
+      "components": 64,
+      "files_total": 76,
       "truncated": 0
-    },
-    "motion_ambition": {
-      "asked": 30,
-      "signature_asked": true,
-      "met": true,
-      "delivered": {
-        "signature": true,
-        "signature_kinds": [
-          "animated backdrop"
-        ],
-        "keyframes": 9,
-        "animated_declarations": 12,
-        "ambient_loops": 3,
-        "scroll_reveal": false
-      }
     },
     "conformance": {
       "prototype": null,
@@ -440,7 +418,7 @@
         "modern CSS"
       ],
       "regressed": [],
-      "reason": "no recorded prototype evidence for clave — nothing to hold the implementation to"
+      "reason": "no recorded prototype evidence for workspaces — nothing to hold the implementation to"
     },
     "palette_repeat": {
       "project": "aioson-com",

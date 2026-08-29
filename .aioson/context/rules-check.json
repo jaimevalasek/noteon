@@ -1,9 +1,9 @@
 {
   "generator": "aioson rules:check@1.0.0",
-  "root": "C:\\dev\\playapps\\aioson-crave-2",
+  "root": "C:\\dev\\playapps\\aioson-noteon",
   "scope": "changed",
   "scope_fallback": null,
-  "scanned_files": 132,
+  "scanned_files": 103,
   "rules_total": 217,
   "coverage": {
     "rules": {

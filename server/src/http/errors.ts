@@ -35,6 +35,23 @@ export function conflict(message: string, code = 'conflict'): HttpError {
   return new HttpError(409, code, message);
 }
 
+/**
+ * Erro que o `express.json()` levanta antes de qualquer rota: corpo malformado
+ * ou grande demais. Ele já traz o status certo, e chamar isso de `500` diria ao
+ * cliente que o servidor quebrou quando quem mandou o corpo errado foi ele.
+ */
+function clientBodyError(error: unknown): HttpError | null {
+  if (typeof error !== 'object' || error === null) return null;
+  const candidate = error as { status?: unknown; statusCode?: unknown; type?: unknown };
+  const status = Number(candidate.status ?? candidate.statusCode);
+  if (!Number.isInteger(status) || status < 400 || status > 499) return null;
+
+  if (candidate.type === 'entity.too.large') {
+    return new HttpError(413, 'body_too_large', 'O corpo do pedido passa do limite aceito.');
+  }
+  return new HttpError(status, 'malformed_body', 'O corpo do pedido não é um JSON válido.');
+}
+
 export function errorHandler(
   error: unknown,
   _request: Request,
@@ -45,16 +62,17 @@ export function errorHandler(
     next(error);
     return;
   }
-  if (error instanceof HttpError) {
-    response.status(error.status).json({
-      status: error.status,
-      code: error.code,
-      message: error.message,
-      fields: error.fields
+  const failure = error instanceof HttpError ? error : clientBodyError(error);
+  if (failure) {
+    response.status(failure.status).json({
+      status: failure.status,
+      code: failure.code,
+      message: failure.message,
+      fields: failure.fields
     });
     return;
   }
   const message = error instanceof Error ? error.message : 'Erro inesperado no servidor.';
-  process.stderr.write(`[clave] erro não tratado: ${message}\n`);
+  process.stderr.write(`[noteon] erro não tratado: ${message}\n`);
   response.status(500).json({ status: 500, code: 'internal_error', message, fields: [] });
 }

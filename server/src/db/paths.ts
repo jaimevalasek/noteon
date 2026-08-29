@@ -18,7 +18,7 @@ export function mediaDir(): string {
 }
 
 export function databaseFile(): string {
-  return path.join(dataDir(), 'clave.db');
+  return path.join(dataDir(), 'noteon.db');
 }
 
 export function ensureDataDirs(): void {

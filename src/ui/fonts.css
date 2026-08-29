@@ -1,5 +1,5 @@
 /* As duas famílias são servidas pelo próprio app, de `public/fonts/`.
-   Nenhuma requisição a host externo: o Palco continua legível offline. */
+   Nenhuma requisição a host externo: o app continua legível offline. */
 
 @font-face {
   font-family: 'Inter';

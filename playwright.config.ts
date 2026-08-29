@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 // Portas próprias do e2e para não brigar com um preview do Play aberto ao lado.
-const frontendPort = Number(process.env.CLAVE_E2E_PORT) || 5199;
-const backendPort = Number(process.env.CLAVE_E2E_BACKEND_PORT) || 3399;
+const frontendPort = Number(process.env.NOTEON_E2E_PORT) || 5199;
+const backendPort = Number(process.env.NOTEON_E2E_BACKEND_PORT) || 3399;
 
 /**
  * A suíte parte sempre de um banco limpo (crud-surface-integrity): o app de teste
@@ -16,12 +16,12 @@ const backendPort = Number(process.env.CLAVE_E2E_BACKEND_PORT) || 3399;
  * já resolvida e por isso não apagam um arquivo que o backend já abriu.
  */
 function resolveAppDir(): string {
-  const inherited = process.env.CLAVE_E2E_APP_DIR;
+  const inherited = process.env.NOTEON_E2E_APP_DIR;
   if (inherited) return inherited;
   const dir = path.join(rootDir, 'test-results', 'app-data');
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  process.env.CLAVE_E2E_APP_DIR = dir;
+  process.env.NOTEON_E2E_APP_DIR = dir;
   return dir;
 }
 
@@ -50,7 +50,7 @@ export default defineConfig({
       PORT: String(frontendPort),
       BACKEND_PORT: String(backendPort),
       AIOSON_APP_DIR: appDir,
-      AIOSON_APP_SLUG: 'clave'
+      AIOSON_APP_SLUG: 'noteon'
     }
   }
 });

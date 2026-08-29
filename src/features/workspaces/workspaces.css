@@ -1,0 +1,156 @@
+/* Workspaces — a divisão do catálogo, numa faixa de abas acima da lista.
+   O desenho é o dos modos do NoteOn aberto: mesma pergunta, mesma resposta
+   visual. Toda cor sai de `src/ui/tokens.css`. */
+
+.barra-workspaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
+  padding: var(--e-1);
+  margin-bottom: var(--e-3);
+}
+
+.aba-workspace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  border-radius: var(--r-pilula);
+  padding: var(--e-1) var(--e-3);
+  font: 500 12px var(--font-dados);
+  color: var(--fumaca);
+  transition: color 0.15s, background 0.15s;
+}
+
+.aba-workspace:hover {
+  color: var(--giz-2);
+  background: var(--tinta-3);
+}
+
+/* O workspace aberto é dito pelo preenchimento, e não só pela cor do texto: a
+   diferença precisa sobreviver a quem não distingue o âmbar do cinza. */
+.aba-workspace[aria-pressed='true'] {
+  background: var(--ouro);
+  color: var(--tinta);
+}
+
+.contagem-workspace {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.criar-workspace {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+/* A descrição do workspace aberto e as ações dele, numa linha só: é ela que
+   lembra o critério do espaço, e as ações que agem sobre ele ficam ao lado em
+   vez de disputar peso com os botões do catálogo. */
+.linha-workspace {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-4);
+  margin-bottom: var(--e-3);
+}
+
+.descricao-workspace {
+  color: var(--giz-2);
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* Registro discreto, o mesmo do "rótulo próprio" na linha do NoteOn: são ações
+   secundárias e não podem competir com "Criar NoteOn". */
+.acoes-workspace {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.linha-workspace:hover .acoes-workspace,
+.linha-workspace:focus-within .acoes-workspace {
+  opacity: 1;
+}
+
+.acoes-workspace button {
+  padding: 6px var(--e-3);
+  border-radius: 4px;
+  color: var(--giz-2);
+  font: 500 12px var(--font-dados);
+}
+
+.acoes-workspace button:hover:not(:disabled) {
+  color: var(--giz);
+  background: var(--tinta-3);
+}
+
+/* Desabilitado continua legível: o `title` explica o porquê, e um botão apagado
+   demais leria como decoração em vez de ação bloqueada. */
+.acoes-workspace button:disabled {
+  color: var(--fumaca);
+  cursor: not-allowed;
+}
+
+.descricao-workspace.vazia {
+  color: var(--fumaca);
+  font-style: italic;
+}
+
+/* Seletor de workspace na linha do NoteOn: o mesmo desenho discreto do seletor
+   de destaque, para as duas escolhas da linha lerem como irmãs. */
+.workspace-picker {
+  width: auto;
+  max-width: 156px;
+  padding: 5px var(--e-2);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  background: transparent;
+  border-color: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.workspace-picker:hover {
+  color: var(--giz-2);
+  border-color: var(--linha);
+}
+
+.workspace-picker option {
+  background: var(--tinta-2);
+  color: var(--giz);
+  font: 400 13px var(--font-corpo);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 900px) {
+  /* Na largura estreita a descrição e as ações empilham em vez de espremer. */
+  .linha-workspace {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--e-1);
+  }
+
+  .acoes-workspace {
+    opacity: 1;
+    margin-left: calc(var(--e-3) * -1);
+  }
+
+  .barra-workspaces {
+    /* A barra rola por dentro em vez de empurrar a página: nenhuma rolagem
+       lateral no documento. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .aba-workspace {
+    flex: none;
+  }
+}

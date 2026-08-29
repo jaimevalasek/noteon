@@ -1,0 +1,43 @@
+{
+  "feature": "noteon",
+  "contract_mode": "builder",
+  "governor": {
+    "max_steps": 50,
+    "error_streak_limit": 5,
+    "cost_ceiling_tokens": null,
+    "max_runtime_minutes": null,
+    "max_changed_files": null,
+    "max_diff_lines": null
+  },
+  "forbidden_files": [],
+  "criteria": [
+    {
+      "id": "RG-build",
+      "description": "AC-noteon-27/28 — a tipagem do frontend, do servidor e do shared passa e o bundle de produção é gerado de verdade",
+      "assertion": "pnpm build sai com código 0",
+      "binary": true,
+      "verification": "pnpm build"
+    },
+    {
+      "id": "RG-migrate",
+      "description": "AC-noteon-30 — as migrações aplicam num banco novo e criam exatamente as tabelas do NoteOn (noteons, outline_nodes), na versão de schema mais recente",
+      "assertion": "pnpm exec tsx scripts/migrate-check.mjs sai com código 0 com as tabelas de EXPECTED_TABLES criadas e user_version igual a LATEST_VERSION",
+      "binary": true,
+      "verification": "pnpm exec tsx scripts/migrate-check.mjs"
+    },
+    {
+      "id": "RG-boot",
+      "description": "AC-noteon-28/29/30 — o backend sobe na porta injetada, responde /api/health e /api/aioson-play, e o NoteOn gravado sobrevive ao restart do processo",
+      "assertion": "node scripts/smoke-boot.mjs sai com código 0",
+      "binary": true,
+      "verification": "node scripts/smoke-boot.mjs"
+    },
+    {
+      "id": "RG-smoke",
+      "description": "Core do produto ponta a ponta no app real: criar, renomear, abrir e apagar NoteOn pelo modal do design system, montar a estrutura de três níveis com estilo, descrição e mídia, e nenhuma rota, tela ou string do domínio anterior respondendo",
+      "assertion": "pnpm playwright test sai com código 0",
+      "binary": true,
+      "verification": "pnpm playwright test"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export function useTemporaryAppDir(): { dir: () => string; cleanup: () => void }
 
   const dir = () => {
     if (!current) {
-      current = fs.mkdtempSync(path.join(os.tmpdir(), 'clave-test-'));
+      current = fs.mkdtempSync(path.join(os.tmpdir(), 'noteon-test-'));
       process.env.AIOSON_APP_DIR = current;
     }
     return current;

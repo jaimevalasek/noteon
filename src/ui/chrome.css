@@ -1,4 +1,4 @@
-/* Barra superior — chrome mínimo: a pauta é a estrutura, não a navegação */
+/* Barra superior — chrome mínimo: a estrutura é o produto, não a navegação */
 #topbar {
   display: flex;
   align-items: center;
@@ -18,7 +18,7 @@
   gap: var(--e-3);
   padding: 9px var(--e-1) 9px 0;
   font: 600 17px var(--font-display);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   transition: color 0.15s;
 }
 
@@ -55,7 +55,8 @@
   cursor: not-allowed;
 }
 
-.pauta-chip {
+/* Nome do NoteOn aberto, à direita: contexto sem virar navegação */
+.noteon-chip {
   margin-left: auto;
   color: var(--fumaca);
   font: 500 12px var(--font-dados);
@@ -64,23 +65,13 @@
   white-space: nowrap;
 }
 
-.pauta-chip b {
+.noteon-chip b {
   color: var(--giz-2);
   font-weight: 500;
 }
 
 main {
   min-height: calc(100vh - 56px);
-}
-
-.badge-ar {
-  background: var(--resgate);
-  color: var(--tinta);
-  border-radius: 4px;
-  padding: var(--e-1) var(--e-3);
-  font: 600 11px var(--font-dados);
-  letter-spacing: 0.1em;
-  animation: pulso-ar 1.6s ease-in-out infinite;
 }
 
 @media (max-width: 900px) {
@@ -117,7 +108,7 @@ main {
     letter-spacing: 0.08em;
   }
 
-  .pauta-chip {
+  .noteon-chip {
     display: none;
   }
 }

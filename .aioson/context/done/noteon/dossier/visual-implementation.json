@@ -1,0 +1,446 @@
+{
+  "generator": "aioson verify:artifact@1.0.0",
+  "kind": "visual",
+  "slug": "noteon",
+  "root": "C:\\dev\\playapps\\aioson-noteon",
+  "mode": "advisory",
+  "ok": true,
+  "blocking": false,
+  "verdict": "pass",
+  "issues": [],
+  "warnings": [
+    "27 spacing values off the 4px grid (padding: 14px, gap: 2px, padding: 6px, padding: 2px, …) — systemless rhythm is the most visible amateur tell",
+    "5 spaced em dash(es) across UI copy and mock content (\"`migrate-check OK — schema v${version}, ta\", \"`smoke-boot OK — porta ${port}, ${catal\", \".body.fields[0].field} — ${result.body.fields[0\", …) — repeated em-dash cadence is a model-writing tell; keep a deliberate few and rewrite the rest with periods, colons, or shorter sentences. Quotations stay verbatim — judge in context",
+    "generation tell: 2 rule(s) ride a thick colored side border — the most recognizable generated-UI signature; carry the state in a background wash, an icon, or the tokened border system instead (status/tab/blockquote contexts are already exempt)",
+    "generation tell: 1 kicker/eyebrow label(s) directly above a heading — the heading carries its own weight; delete the label and let display scale argue. No brief earns this one back",
+    "generation tell: saturated display face in the display role (inter) — the faces every model reaches for by reflex, so the reader cannot tell a choice from a default; unless an extracted identity or a named brand reason pins this face, take the draw's pairing or another face with a point of view",
+    "generation tell: 1 font-size declaration(s) under 11px (10px) — functional text floors at 11px; if it matters enough to render, it matters enough to read",
+    "visual conformance NOT measured: no recorded prototype evidence for noteon — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it",
+    "cross-project palette repetition / visual fingerprint: accent hue ~85° on a dark ground resembles recent project \"aioson-crave-2\" (Δ0°, same hue family on the same ground pole, same display face) — palette, type, material and motion fingerprints are compared so sameness cannot hide behind one changed color; draw a diversified start with `aioson design:seed` (or extract an identity from the owner's references), or record why these products genuinely share the family"
+  ],
+  "checks": [
+    {
+      "id": "visual",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "metrics": {
+    "declarations": 597,
+    "token_adherence_pct": 74,
+    "tokenized_values": 158,
+    "literal_values": 56,
+    "spacing_on_grid": 13,
+    "spacing_off_grid": 27,
+    "depth_strategies": [
+      "borders"
+    ],
+    "depth_counts": {
+      "borders": 19,
+      "shadows": 1,
+      "blur": 0
+    },
+    "font_families": [
+      "inter",
+      "jetbrains mono"
+    ],
+    "display_face": "inter",
+    "font_delivery": {
+      "font_face_blocks": 2,
+      "webfont_linked": false,
+      "stylesheet_urls": [],
+      "declared_families": [
+        "inter",
+        "jetbrains mono"
+      ],
+      "delivered_families": [
+        "inter",
+        "jetbrains mono"
+      ],
+      "undelivered_families": [],
+      "delivered": true
+    },
+    "max_font_size_px": 17,
+    "font_size_count": 8,
+    "fluid_type": false,
+    "keyframes": 3,
+    "animated_declarations": 3,
+    "reduced_motion_handled": true,
+    "motion": {
+      "designed": true,
+      "transition_only": false,
+      "transitions": 12,
+      "keyframes": 3,
+      "keyframe_names": [
+        "modal-entra",
+        "toast-entra",
+        "brilho-sk"
+      ],
+      "applied_keyframes": 3,
+      "applied_keyframe_names": [
+        "modal-entra",
+        "toast-entra",
+        "brilho-sk"
+      ],
+      "unapplied_keyframes": [],
+      "animated_declarations": 3,
+      "ambient_loops": 1,
+      "signature": true,
+      "signature_kinds": [
+        "animated backdrop"
+      ],
+      "scroll_reveal": false,
+      "reduced_motion_handled": true,
+      "reduced_motion_declared": true,
+      "reduced_motion_effective": true
+    },
+    "states_present": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus"
+    ],
+    "states_missing": [],
+    "interactive_surface": true,
+    "surface_capabilities": {
+      "focusable": true,
+      "controls": true,
+      "data_entry": true,
+      "async_work": true,
+      "collections": true
+    },
+    "states_owed": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus"
+    ],
+    "states_unmet": [],
+    "max_card_nesting": 0,
+    "max_card_sibling_run": 0,
+    "card_sibling_class": null,
+    "emoji_glyphs": [],
+    "em_dash_prose": 5,
+    "prototype_anchors": false,
+    "primary_marker": false,
+    "tour_marker": false,
+    "media_elements": 2,
+    "media_evidence": {
+      "status": "unverified",
+      "candidates": 3,
+      "verified": 0,
+      "unverified": 3,
+      "items": [
+        {
+          "kind": "img",
+          "source": "{source.url}",
+          "verified": false,
+          "reason": "requires rendered load verification"
+        },
+        {
+          "kind": "video",
+          "source": "{source.url}",
+          "verified": false,
+          "reason": "requires rendered load verification"
+        },
+        {
+          "kind": "css-image",
+          "source": "%23n",
+          "verified": false,
+          "reason": "requires rendered load verification"
+        }
+      ]
+    },
+    "native_dialog_calls": [],
+    "structured_inputs_without_semantics": [],
+    "destructive_controls": 4,
+    "dialog_machinery": true,
+    "kanban_surface": false,
+    "dnd_markers": false,
+    "management_surface": false,
+    "widget_markers": false,
+    "palette": {
+      "color_literals": 104,
+      "chromatic_share_pct": 29,
+      "hue_clusters": 3,
+      "accent_hue": 85,
+      "accent_chroma": 0.132,
+      "ground": {
+        "hex": "#0b0a08",
+        "l": 0.15,
+        "c": 0.005,
+        "h": 86,
+        "pole": "dark"
+      }
+    },
+    "tells": {
+      "active": 4,
+      "present": [
+        "colored side border",
+        "kicker above heading",
+        "saturated display face",
+        "tiny text"
+      ],
+      "gradient_text": 0,
+      "colored_side_border": 2,
+      "kicker_above_heading": 1,
+      "icon_tile_stack": 0,
+      "chromatic_glow": 0,
+      "block_shadow": 0,
+      "saturated_display_faces": [
+        "inter"
+      ],
+      "bounce_easing": 0,
+      "tiny_text": 1,
+      "buzzwords": 0,
+      "negation_pivots": 0,
+      "sanctioned_faces": []
+    },
+    "surface_mode": {
+      "mode": "unknown",
+      "source": "detected",
+      "detected": "unknown",
+      "operate_score": 1,
+      "brand_score": 0,
+      "operate_signals": [
+        "dense forms"
+      ],
+      "brand_signals": []
+    },
+    "utility_classes": {
+      "tokens": 110,
+      "utility": 0,
+      "share": 0
+    },
+    "craft": {
+      "measured": true,
+      "mode": "unknown",
+      "active_levers": 3,
+      "lever_count": 5,
+      "levers": {
+        "typeface": true,
+        "display_scale": false,
+        "material": true,
+        "motion": true,
+        "evidence": false
+      },
+      "material_techniques": [
+        "gradients",
+        "grain"
+      ],
+      "material_depth": 3,
+      "browser_surfaces": {
+        "count": 3,
+        "present": [
+          "scrollbar",
+          ":focus-visible",
+          "tabular numerals"
+        ]
+      },
+      "weight": {
+        "scored": true,
+        "score": 40,
+        "bar": 60,
+        "grades": {
+          "typography": 0,
+          "atmosphere": 2,
+          "motion": 1,
+          "composition": 1,
+          "media": 0
+        },
+        "signals": {
+          "hover_transforms": 0,
+          "atmospheric_layers": 1,
+          "big_blurs": 0,
+          "overlap_signals": 2,
+          "media_cover": 1,
+          "tracked_caps": 12,
+          "italic_contrast": false,
+          "weight_steps": 4
+        }
+      },
+      "unapplied_effects": [],
+      "gradient_count": 4,
+      "layered_shadow_declarations": 0,
+      "grain_noise": true,
+      "blend_modes": 0,
+      "mask_layers": 0,
+      "modern_color_functions": 0,
+      "background_images": 1,
+      "transition_declarations": 12,
+      "scroll_reveal": false,
+      "modern_css": [
+        ":has()",
+        "aspect-ratio",
+        "popover/dialog"
+      ],
+      "modern_css_capabilities": {
+        "features": [
+          ":has()",
+          "aspect-ratio",
+          "popover/dialog"
+        ],
+        "capabilities": {
+          "architecture": {
+            "present": [
+              ":has()"
+            ],
+            "count": 1,
+            "active": true
+          },
+          "responsive": {
+            "present": [
+              "aspect-ratio"
+            ],
+            "count": 1,
+            "active": true
+          },
+          "color": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "typography": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "interaction": {
+            "present": [
+              "popover/dialog"
+            ],
+            "count": 1,
+            "active": true
+          },
+          "motion": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "performance": {
+            "present": [],
+            "count": 0,
+            "active": false
+          }
+        },
+        "active_capabilities": 3,
+        "capability_count": 7
+      }
+    },
+    "files": [
+      "index.html",
+      "src/features/noteons/noteons.css",
+      "src/features/outline/lineDescription.css",
+      "src/features/outline/lineStyle.css",
+      "src/features/outline/mediaModal.css",
+      "src/features/outline/outline.css",
+      "src/ui/chrome.css",
+      "src/ui/fonts.css",
+      "src/ui/modal.css",
+      "src/ui/motion.css",
+      "src/ui/tokens.css",
+      "scripts/migrate-check.mjs",
+      "scripts/smoke-boot.mjs",
+      "server/src/app.ts",
+      "server/src/db/database.ts",
+      "server/src/db/migrations.ts",
+      "server/src/db/paths.ts",
+      "server/src/http/apiCatalog.ts",
+      "server/src/http/errors.ts",
+      "server/src/main.ts",
+      "server/src/repositories/noteonRepository.ts",
+      "server/src/repositories/outlineRepository.ts",
+      "server/src/routes/media.ts",
+      "server/src/routes/noteons.ts",
+      "server/src/routes/platform.ts",
+      "server/src/services/mediaService.ts",
+      "server/src/services/noteonService.ts",
+      "server/src/services/outlineService.ts",
+      "shared/types.ts",
+      "shared/validation/lineStyle.ts",
+      "shared/validation/noteon.ts",
+      "shared/validation/outline.ts",
+      "shared/validation/result.ts",
+      "src/App.tsx",
+      "src/core/api.ts",
+      "src/core/router.ts",
+      "src/core/store.ts",
+      "src/core/vocabulary.ts",
+      "src/features/media/videoSource.ts",
+      "src/features/noteons/CoverThumb.tsx",
+      "src/features/noteons/NoteOnForm.tsx",
+      "src/features/noteons/NoteOnListPage.tsx",
+      "src/features/outline/LineDescription.tsx",
+      "src/features/outline/LineMedia.tsx",
+      "src/features/outline/LineStylePicker.tsx",
+      "src/features/outline/MediaModal.tsx",
+      "src/features/outline/OutlineLine.tsx",
+      "src/features/outline/OutlinePage.tsx",
+      "src/features/outline/outlineTree.ts",
+      "src/features/outline/useOutlineAutosave.ts",
+      "src/main.tsx",
+      "src/ui/ErrorBanner.tsx",
+      "src/ui/LoadingSkeleton.tsx",
+      "src/ui/Modal.tsx",
+      "src/ui/Toast.tsx",
+      "tmp-qa/boundary-probe.mjs"
+    ],
+    "corpus": {
+      "documents": 1,
+      "stylesheets": 10,
+      "components": 45,
+      "files_total": 56,
+      "truncated": 0
+    },
+    "motion_ambition": {
+      "asked": 6,
+      "signature_asked": false,
+      "met": true,
+      "delivered": {
+        "signature": true,
+        "signature_kinds": [
+          "animated backdrop"
+        ],
+        "keyframes": 3,
+        "animated_declarations": 3,
+        "ambient_loops": 1,
+        "scroll_reveal": false
+      }
+    },
+    "conformance": {
+      "prototype": null,
+      "implementation": null,
+      "state": "not-compared",
+      "compared": [],
+      "not_compared": [
+        "craft",
+        "materials",
+        "tells",
+        "typeface",
+        "display type",
+        "modern CSS"
+      ],
+      "regressed": [],
+      "reason": "no recorded prototype evidence for noteon — nothing to hold the implementation to"
+    },
+    "palette_repeat": {
+      "project": "aioson-crave-2",
+      "delta_deg": 0,
+      "reason": "same hue family on the same ground pole",
+      "same_face": true,
+      "same_material": true,
+      "same_motion": true
+    },
+    "fingerprint_recorded": true,
+    "assurance": {
+      "verdict": "pass",
+      "reasons": [],
+      "static_craft_verified": true,
+      "runtime_craft_verified": false
+    }
+  },
+  "exitCode": 0,
+  "measured_at": "2026-08-27T17:13:19.795Z"
+}

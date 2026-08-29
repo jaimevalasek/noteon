@@ -30,9 +30,12 @@ const bodyParam = (name: string, required: boolean, description: string): ApiPar
 });
 
 /**
- * Catálogo único das rotas do Clave. `GET /api/aioson-play` é gerado daqui, e
+ * Catálogo único das rotas do NoteOn. `GET /api/aioson-play` é gerado daqui, e
  * `tests/api/platform.test.ts` compara esta lista com as rotas realmente
  * registradas no Express: nenhuma entrada inventada, nenhuma rota escondida.
+ *
+ * Rota nova entra aqui na mesma mudança que a registra no Express — anunciar
+ * antes é exatamente a entrada inventada que AC-noteon-29 proíbe.
  */
 export const API_ENDPOINTS: ApiEndpoint[] = [
   {
@@ -50,239 +53,171 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     auth: false
   },
   {
-    path: '/api/rundowns',
-    method: 'GET',
-    description: 'Lista as pautas com contagem de blocos, minutos previstos e execução em aberto.',
-    params: [],
-    auth: false
-  },
-  {
-    path: '/api/rundowns',
-    method: 'POST',
-    description: 'Cria uma pauta.',
-    params: [
-      bodyParam('title', true, 'Título da live, até 120 caracteres.'),
-      bodyParam('date', false, 'Data da live em AAAA-MM-DD; padrão é hoje.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id',
-    method: 'GET',
-    description: 'Devolve a pauta com seus blocos e anexos.',
-    params: [pathParam('id', 'Id da pauta.')],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id',
-    method: 'PATCH',
-    description: 'Renomeia a pauta e ajusta a data.',
-    params: [
-      pathParam('id', 'Id da pauta.'),
-      bodyParam('title', true, 'Novo título, até 120 caracteres.'),
-      bodyParam('date', false, 'Nova data em AAAA-MM-DD.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id',
-    method: 'DELETE',
-    description: 'Apaga a pauta e seus blocos; relatórios de trajeto já gravados são preservados.',
-    params: [pathParam('id', 'Id da pauta.')],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id/duplicate',
-    method: 'POST',
-    description: 'Duplica a pauta com cópia dos blocos e anexos, sem alterar a original.',
-    params: [pathParam('id', 'Id da pauta de origem.')],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id/open',
-    method: 'POST',
-    description: 'Marca a pauta como a última usada e devolve o estado dela.',
-    params: [pathParam('id', 'Id da pauta.')],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id/track/reorder',
+    path: '/api/workspaces',
     method: 'POST',
     description:
-      'Aplica a ordem completa da pauta e recompacta as posições; é idempotente e serve também ao "Desfazer".',
+      'Cria um workspace e devolve o catálogo já aberto nele. Um workspace agrupa NoteOns e carrega a descrição do que guarda.',
     params: [
-      pathParam('id', 'Id da pauta.'),
-      bodyParam('blockIds', true, 'Lista completa e ordenada dos ids dos blocos da pauta.')
+      bodyParam('title', true, 'Nome do workspace, de 1 a 60 caracteres.'),
+      bodyParam('description', false, 'O que este workspace guarda, até 280 caracteres.')
     ],
     auth: false
   },
   {
-    path: '/api/blocks',
-    method: 'POST',
-    description: 'Cria um bloco no fim da pauta, ou na reserva quando a etiqueta é rescue.',
-    params: [
-      bodyParam('rundownId', true, 'Id da pauta.'),
-      bodyParam('type', true, 'Etiqueta do bloco: topic, media, interaction, guest ou rescue.'),
-      bodyParam('title', true, 'Título do bloco, até 140 caracteres.'),
-      bodyParam('durationMinutes', true, 'Duração prevista de 1 a 600 minutos.'),
-      bodyParam('note', false, 'Nota privada do apresentador.'),
-      bodyParam('attachments', false, 'Lista completa de anexos, gravada na mesma transação.'),
-      bodyParam('beats', false, 'Lista completa de pontos do bloco, gravada na mesma transação.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/blocks/:id',
+    path: '/api/workspaces/:id',
     method: 'PATCH',
-    description: 'Edita o bloco; mandar para a reserva ou tirar dela recalcula a ordem da pauta.',
+    description: 'Renomeia o workspace e reescreve a descrição dele.',
     params: [
-      pathParam('id', 'Id do bloco.'),
-      bodyParam('type', true, 'Etiqueta do bloco.'),
-      bodyParam('title', true, 'Título do bloco, até 140 caracteres.'),
-      bodyParam('durationMinutes', true, 'Duração prevista de 1 a 600 minutos.'),
-      bodyParam('note', false, 'Nota privada do apresentador.'),
-      bodyParam('attachments', false, 'Lista completa de anexos, gravada na mesma transação.'),
-      bodyParam('beats', false, 'Lista completa de pontos do bloco, gravada na mesma transação.')
+      pathParam('id', 'Id do workspace.'),
+      bodyParam('title', true, 'Novo nome, de 1 a 60 caracteres.'),
+      bodyParam('description', false, 'O que este workspace guarda, até 280 caracteres.')
     ],
     auth: false
   },
   {
-    path: '/api/blocks/:id',
+    path: '/api/workspaces/:id',
     method: 'DELETE',
-    description: 'Exclui o bloco com os pontos dele e recompacta a pauta; passos já gravados no trajeto não mudam.',
-    params: [pathParam('id', 'Id do bloco.')],
+    description:
+      'Apaga o workspace e devolve o catálogo. Recusa com 409 quando ele ainda guarda NoteOns (workspace_not_empty) ou quando é o último (workspace_last_one): nenhum NoteOn é apagado por tabela.',
+    params: [pathParam('id', 'Id do workspace.')],
     auth: false
   },
   {
-    path: '/api/beats/:id',
+    path: '/api/noteons',
+    method: 'GET',
+    description:
+      'Catálogo de um workspace numa resposta: todos os workspaces com a contagem de cada um, o workspace resolvido, os NoteOns dele com a contagem de linhas e o progresso do modo Check, ordenados por destaque e, dentro de cada faixa, pela atualização mais recente, mais o rótulo e a cor de cada nível de destaque.',
+    params: [
+      {
+        name: 'workspace',
+        in: 'query',
+        required: false,
+        description: 'Id do workspace a listar. Ausente ou desconhecido cai no primeiro.'
+      }
+    ],
+    auth: false
+  },
+  {
+    path: '/api/noteons',
+    method: 'POST',
+    description: 'Cria um NoteOn dentro de um workspace.',
+    params: [
+      bodyParam('title', true, 'Nome do NoteOn, de 1 a 120 caracteres.'),
+      bodyParam('coverPath', false, 'Capa opcional: caminho na pasta de mídia do app ou URL http(s).'),
+      bodyParam(
+        'workspaceId',
+        false,
+        'Workspace que recebe o NoteOn. Ausente ou desconhecido cai no primeiro.'
+      )
+    ],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id',
+    method: 'GET',
+    description: 'Devolve o NoteOn com a estrutura dele, na ordem de leitura.',
+    params: [pathParam('id', 'Id do NoteOn.')],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id',
+    method: 'PATCH',
+    description: 'Renomeia o NoteOn e troca a capa.',
+    params: [
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('title', true, 'Novo nome, de 1 a 120 caracteres.'),
+      bodyParam('coverPath', false, 'Capa opcional: caminho na pasta de mídia do app ou URL http(s).')
+    ],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id',
+    method: 'DELETE',
+    description: 'Apaga o NoteOn e todas as linhas da estrutura dele.',
+    params: [pathParam('id', 'Id do NoteOn.')],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id/highlight',
     method: 'PATCH',
     description:
-      'Marca ou desmarca um ponto como falado. É a escrita que o Palco faz a cada avanço.',
+      'Marca ou desmarca o destaque do NoteOn e devolve o catálogo já reordenado. Não altera a data de atualização: destacar organiza o catálogo, não edita o curso.',
     params: [
-      pathParam('id', 'Id do ponto.'),
-      bodyParam('done', true, 'true marca o ponto como falado; false desmarca.')
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('highlight', true, 'Nível: 0 normal, 1 destaque, 2 super destaque.'),
+      bodyParam(
+        'highlightLabel',
+        false,
+        'Rótulo próprio deste NoteOn, até 24 caracteres. Ausente mantém o rótulo gravado; vazio volta ao rótulo do nível.'
+      )
     ],
     auth: false
   },
   {
-    path: '/api/blocks/:id/attachments',
+    path: '/api/noteons/:id/view-mode',
+    method: 'PATCH',
+    description:
+      'Troca o modo de leitura do NoteOn e devolve o NoteOn com a estrutura dele. Não altera a data de atualização: trocar entre escrever e acompanhar é leitura do mesmo curso, não edição dele.',
+    params: [
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('viewMode', true, 'Modo de leitura: outline (Estrutura) ou check (Check).')
+    ],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id/workspace',
+    method: 'PATCH',
+    description:
+      'Move o NoteOn para outro workspace e devolve o catálogo do workspace de origem. Não altera a data de atualização: mudar de gaveta organiza o catálogo, não edita o curso.',
+    params: [
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('workspaceId', true, 'Id do workspace de destino.')
+    ],
+    auth: false
+  },
+  {
+    path: '/api/noteons/:id/outline',
     method: 'PUT',
-    description: 'Reescreve a lista de anexos do bloco preservando o id dos que já existiam.',
+    description:
+      'Reescreve a estrutura inteira do NoteOn numa transação, preservando o id das linhas que ficaram.',
     params: [
-      pathParam('id', 'Id do bloco.'),
-      bodyParam('attachments', true, 'Lista completa de anexos do bloco.')
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('nodes', true, 'Lista completa e ordenada das linhas, cada uma com o nível.')
     ],
     auth: false
   },
   {
-    path: '/api/rundowns/:id/preflight',
-    method: 'GET',
-    description:
-      'Checagem pré-live: devolve os blocos cuja mídia local (anexo ou imagem de ponto) não existe mais no disco.',
-    params: [pathParam('id', 'Id da pauta.')],
-    auth: false
-  },
-  {
-    path: '/api/rundowns/:id/open-run',
-    method: 'GET',
-    description: 'Devolve a execução em aberto da pauta, ou nulo quando não há nenhuma.',
-    params: [pathParam('id', 'Id da pauta.')],
-    auth: false
-  },
-  {
-    path: '/api/runs',
-    method: 'POST',
-    description: 'Entrar no ar: abre a execução, grava o primeiro passo e desmarca os pontos da pauta.',
-    params: [bodyParam('rundownId', true, 'Id da pauta que entra no ar.')],
-    auth: false
-  },
-  {
-    path: '/api/runs/:id',
-    method: 'GET',
-    description: 'Devolve a execução com o trajeto e os trechos marcados.',
-    params: [pathParam('id', 'Id da execução.')],
-    auth: false
-  },
-  {
-    path: '/api/runs/:id/steps',
-    method: 'POST',
-    description:
-      'Registra o passo do trajeto: fecha o anterior com a duração real e abre o do bloco informado.',
-    params: [
-      pathParam('id', 'Id da execução.'),
-      bodyParam('blockId', true, 'Bloco que entra no ar agora.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/runs/:id/finish',
-    method: 'POST',
-    description:
-      'Encerra a execução fechando o passo aberto; com `retroactive`, encerra no último passo registrado.',
-    params: [
-      pathParam('id', 'Id da execução.'),
-      bodyParam('retroactive', false, 'Quando verdadeiro, encerra no último passo gravado.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/runs/:id/report',
-    method: 'GET',
-    description:
-      'Relatório do trajeto: planejado × tocado por bloco e no total.',
-    params: [pathParam('id', 'Id da execução.')],
-    auth: false
-  },
-  {
-    path: '/api/library',
-    method: 'GET',
-    description:
-      'Lista os itens do acervo com vezes no ar e a data da última vez em que foram ao ar.',
-    params: [],
-    auth: false
-  },
-  {
-    path: '/api/library',
-    method: 'POST',
-    description: 'Guarda um bloco no acervo, copiando título, tipo e anexos.',
-    params: [bodyParam('blockId', true, 'Id do bloco promovido.')],
-    auth: false
-  },
-  {
-    path: '/api/library/:id',
+    path: '/api/noteons/:id/nodes/:nodeId',
     method: 'PATCH',
-    description: 'Renomeia o item do acervo; o tipo é imutável depois da promoção.',
-    params: [
-      pathParam('id', 'Id do item do acervo.'),
-      bodyParam('title', true, 'Novo título, até 140 caracteres.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/library/:id/attachments',
-    method: 'PUT',
-    description: 'Reescreve a lista de anexos do item do acervo.',
-    params: [
-      pathParam('id', 'Id do item do acervo.'),
-      bodyParam('attachments', true, 'Lista completa de anexos do item.')
-    ],
-    auth: false
-  },
-  {
-    path: '/api/library/:id',
-    method: 'DELETE',
-    description: 'Remove o item do acervo; blocos já copiados continuam nas pautas.',
-    params: [pathParam('id', 'Id do item do acervo.')],
-    auth: false
-  },
-  {
-    path: '/api/library/:id/copy-to/:rundownId',
-    method: 'POST',
     description:
-      'Traz uma cópia independente do item para a pauta, guardando a origem no bloco criado.',
+      'Grava uma linha só: o conteúdo dela (título, estilo, descrição e link de mídia) e a marcação do modo Check.',
     params: [
-      pathParam('id', 'Id do item do acervo.'),
-      pathParam('rundownId', 'Id da pauta que recebe a cópia.')
+      pathParam('id', 'Id do NoteOn.'),
+      pathParam('nodeId', 'Id da linha.'),
+      bodyParam('title', false, 'Título da linha, até 200 caracteres.'),
+      bodyParam('style', false, 'Estilo da linha: h1, h2, h3, text ou bold.'),
+      bodyParam('styleLocked', false, 'Marca o estilo como escolha manual do autor.'),
+      bodyParam('description', false, 'Descrição da linha, até 2000 caracteres.'),
+      bodyParam('mediaUrl', false, 'Link de mídia da linha: arquivo da pasta de mídia ou URL http(s).'),
+      bodyParam(
+        'checked',
+        false,
+        'Marcação do modo Check. O valor vale para a subárvore com raiz nesta linha, numa gravação só, e não altera a data de atualização do NoteOn.'
+      )
+    ],
+    auth: false
+  },
+  {
+    path: '/api/highlight-tiers',
+    method: 'PUT',
+    description:
+      'Grava os dois níveis de destaque de uma vez, numa transação, e devolve o catálogo já repintado. O rótulo do nível vale para todo NoteOn dele que não tenha rótulo próprio.',
+    params: [
+      bodyParam(
+        'tiers',
+        true,
+        'Os dois níveis, cada um com `level` (1 ou 2), `label` de 1 a 24 caracteres e `color` entre gold, green, sky, lilac e smoke.'
+      )
     ],
     auth: false
   },
@@ -293,7 +228,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
       'Copia o arquivo escolhido para a pasta de mídia do app e devolve o caminho relativo do registro.',
     params: [
       {
-        name: 'x-clave-filename',
+        name: 'x-noteon-filename',
         in: 'query',
         required: true,
         description: 'Cabeçalho com o nome original do arquivo; a extensão é conferida contra a assinatura.'
@@ -307,20 +242,6 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     description:
       'Serve um arquivo da pasta de mídia do app, com suporte a Range para vídeo. Caminho fora da pasta é recusado.',
     params: [pathParam('relativePath', 'Caminho relativo dentro da pasta de mídia.')],
-    auth: false
-  },
-  {
-    path: '/api/preferences',
-    method: 'GET',
-    description: 'Preferências de interface gravadas em disco, como o tour de primeira abertura.',
-    params: [],
-    auth: false
-  },
-  {
-    path: '/api/preferences',
-    method: 'PUT',
-    description: 'Grava as preferências de interface enviadas; chaves ausentes ficam como estavam.',
-    params: [bodyParam('tourSeen', false, 'Marca o tour de primeira abertura como já visto.')],
     auth: false
   }
 ];

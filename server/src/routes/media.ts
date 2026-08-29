@@ -10,9 +10,9 @@ export const mediaRoutes = Router();
  * de mídia do app. O registro guarda o caminho relativo devolvido aqui.
  */
 mediaRoutes.post('/media', (request, response, next) => {
-  const fileName = String(request.header('x-clave-filename') ?? '').trim();
+  const fileName = String(request.header('x-noteon-filename') ?? '').trim();
   if (!fileName) {
-    next(badRequest('Informe o nome do arquivo no cabeçalho x-clave-filename.', 'missing_filename'));
+    next(badRequest('Informe o nome do arquivo no cabeçalho x-noteon-filename.', 'missing_filename'));
     return;
   }
 

@@ -1,13 +1,20 @@
 {
-  "slug": "clave",
-  "name": "Clave",
-  "version": "0.1.0",
-  "runtime": "node",
-  "stack": "split",
+  "description": "Autoria da estrutura do curso: módulos, itens e subitens com estilo, descrição e mídia por linha",
   "has_api": true,
+  "name": "NoteOn",
   "processes": {
-    "frontend": { "port_env": "PORT", "framework": "vite" },
-    "backend": { "port_env": "BACKEND_PORT", "framework": "node" }
+    "backend": {
+      "framework": "node",
+      "port_env": "BACKEND_PORT"
+    },
+    "frontend": {
+      "framework": "vite",
+      "port_env": "PORT"
+    }
   },
+  "runtime": "node",
+  "slug": "noteon",
+  "stack": "split",
+  "version": "0.1.0",
   "webview_target": "frontend"
 }

@@ -1,4 +1,4 @@
-/* Modal e toast — o gate fala em ouro (fio de 2px à esquerda) */
+/* Modal e toast — o gate fala em âmbar (fio de 2px à esquerda) */
 .modal-fundo {
   position: fixed;
   inset: 0;
@@ -34,98 +34,6 @@
   font-size: 14px;
 }
 
-/* Variante de formulário: mesma concha do modal (fundo, z-index, animação),
-   mais larga e sem o fio de ouro — o ouro à esquerda é a marca do gate, e
-   editar um bloco não é decisão irreversível. O corpo rola por dentro para o
-   rodapé de ações não sair da tela num bloco com 30 pontos. */
-.modal-editor {
-  width: min(680px, 100%);
-  border-left: 1px solid var(--linha);
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.modal-editor form {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
-}
-
-.modal-editor .cabecalho-editor {
-  padding: var(--e-6) var(--e-6) 0;
-  flex: none;
-}
-
-.modal-editor .cabecalho-editor h2 {
-  margin-bottom: var(--e-4);
-}
-
-.modal-editor .corpo-editor {
-  padding: 0 var(--e-6);
-  overflow-y: auto;
-  min-height: 0;
-  flex: 1;
-}
-
-.modal-editor .secao-editor {
-  border-top: 1px solid var(--linha-fraca);
-  padding-top: var(--e-4);
-  margin-top: var(--e-4);
-}
-
-.modal-editor .secao-editor:first-child {
-  border-top: 0;
-  padding-top: 0;
-  margin-top: 0;
-}
-
-.modal-editor .secao-editor h3 {
-  font: 500 11px var(--font-dados);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fumaca);
-  margin-bottom: var(--e-3);
-}
-
-.modal-editor .secao-editor > .btn {
-  margin-top: var(--e-2);
-}
-
-/* Etiqueta e duração cabem lado a lado; as dicas têm alturas diferentes, então
-   as colunas alinham pelo topo. */
-.modal-editor .par-campos {
-  display: grid;
-  grid-template-columns: 1fr 170px;
-  gap: var(--e-4);
-  align-items: start;
-}
-
-/* "Duração prevista (minutos)" quebra em duas linhas na coluna estreita e
-   "Etiqueta" não. Reservar duas linhas de rótulo alinha os dois controles pela
-   mesma base, em vez de deixar um degrau entre eles. */
-.modal-editor .par-campos > .campo > label {
-  min-height: 3.3em;
-}
-
-.modal-editor .rodape-editor {
-  flex: none;
-  display: flex;
-  gap: var(--e-2);
-  flex-wrap: wrap;
-  padding: var(--e-4) var(--e-6);
-  border-top: 1px solid var(--linha);
-  background: var(--tinta-2);
-}
-
-@media (max-width: 620px) {
-  .modal-editor .par-campos {
-    grid-template-columns: 1fr;
-  }
-}
-
 .modal .acoes-modal {
   display: flex;
   gap: var(--e-3);
@@ -156,28 +64,6 @@
 .modal .marca-erro {
   color: var(--erro);
   font-size: 12px;
-}
-
-.erro-entrar-no-ar {
-  position: fixed;
-  left: 22px;
-  right: 22px;
-  bottom: 22px;
-  z-index: 92;
-}
-
-.ponto-erro {
-  display: inline-flex;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--perigo);
-  color: var(--tinta);
-  font: 600 11px var(--font-dados);
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  transform: translateY(2px);
 }
 
 #toasts {

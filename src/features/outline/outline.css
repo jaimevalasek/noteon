@@ -1,0 +1,341 @@
+/* Estrutura do NoteOn — uma lista só, de cima para baixo, com o recuo
+   contando a hierarquia. Nada de cartão nem grade: a tipografia é a composição. */
+
+.cabecalho-estrutura {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-4);
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.cabecalho-estrutura h1 {
+  margin-bottom: 0;
+}
+
+/* Estado de gravação: o produto não tem botão de salvar, então a tela precisa
+   dizer sozinha o que está acontecendo (RULE-noteon-13). */
+.marca-gravacao {
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+}
+
+/* Os dois modos de leitura do mesmo NoteOn. Par de controles, não abas: eles
+   não trocam de tela, trocam como esta lista é lida. */
+.modos-noteon {
+  display: flex;
+  gap: var(--e-1);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
+  padding: var(--e-1);
+}
+
+.modo-noteon {
+  border-radius: var(--r-pilula);
+  padding: var(--e-1) var(--e-3);
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  transition: color 0.15s, background 0.15s;
+}
+
+.modo-noteon:hover {
+  color: var(--giz-2);
+  background: var(--tinta-3);
+}
+
+/* O modo corrente é dito pelo preenchimento, e não só pela cor do texto: a
+   diferença precisa sobreviver a quem não distingue o âmbar do cinza. */
+.modo-noteon[aria-pressed='true'] {
+  background: var(--ouro);
+  color: var(--tinta);
+}
+
+.lista-estrutura,
+.lista-check {
+  border-top: 1px solid var(--linha-fraca);
+}
+
+.linha-estrutura {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: 4px var(--e-1);
+  border-bottom: 1px solid var(--linha-fraca);
+  transition: background 0.15s;
+}
+
+.linha-estrutura:hover {
+  background: var(--tinta-2);
+}
+
+/* O recuo é o desenho do nível; o rótulo ao lado o diz por escrito, para quem
+   não lê o recuo. O leitor de tela ouve o nível pelo `aria-label` da linha. */
+.linha-estrutura[data-level='1'] {
+  padding-left: var(--e-8);
+}
+
+.linha-estrutura[data-level='2'] {
+  padding-left: var(--e-14);
+}
+
+.linha-controles-nivel {
+  flex: none;
+  padding-top: 7px;
+  width: 62px;
+}
+
+.rotulo-nivel {
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+}
+
+/* O número é sumário, não etiqueta: alinha à direita para as casas decimais de
+   `1.10` caírem sob as de `1.2`, e ganha um passo de tamanho para ser lido. */
+.numero-linha {
+  display: block;
+  text-align: right;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  padding-right: var(--e-2);
+}
+
+.linha-estrutura[data-level='0'] .rotulo-nivel {
+  color: var(--ouro);
+}
+
+.linha-corpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+/* O título é editado no lugar: nenhuma tela de pré-visualização separada. */
+.titulo-linha {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px var(--e-2);
+  border-radius: var(--r-controle);
+}
+
+.titulo-linha:hover {
+  border-color: var(--linha-fraca);
+}
+
+.titulo-linha:focus {
+  background: var(--tinta);
+  border-color: var(--linha);
+}
+
+/* Os controles saem do fluxo e pintam por cima da própria linha no hover. Em
+   fluxo eles reservavam a largura toda deles em cada uma das 300 linhas, e o
+   título — que é o conteúdo do produto — ficava cortado para caber no que
+   sobrava. Fora do fluxo, o título usa a linha inteira para ser lido.
+
+   O grupo continua clicável mesmo transparente de propósito: com mouse, o hover
+   sempre acontece antes do clique, então ele já está visível quando o clique
+   chega. `pointer-events: none` só serviria para brigar com essa ordem. */
+.linha-acoes {
+  position: absolute;
+  right: var(--e-1);
+  top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* Véu para os controles ficarem legíveis sobre o fim de um título longo: o
+     degradê é o próprio recuo à esquerda, e fica sólido antes do primeiro
+     controle — meio véu deixaria o texto aparecendo por trás do seletor. */
+  padding-left: 76px;
+  border-radius: var(--r-controle);
+  background: linear-gradient(90deg, transparent 0, var(--tinta-2) 76px);
+  opacity: 0;
+  transition: opacity 0.15s;
+  /* Só os controles recebem clique; a faixa do véu é decoração e deixa passar.
+     Sem isto ela roubaria o clique de quem quer só pôr o cursor no fim de um
+     título longo. */
+  pointer-events: none;
+}
+
+.linha-acoes > * {
+  pointer-events: auto;
+}
+
+.linha-estrutura:hover .linha-acoes,
+/* Teclado: os controles também aparecem quando o foco entra neles. */
+.linha-acoes:focus-within {
+  opacity: 1;
+}
+
+/* Enquanto o autor digita, os controles saem da frente: o véu deles cobre
+   justamente o fim do título, que é onde o cursor está. Quem manda aqui é
+   digitar, não o hover — clicar no campo e escrever sem tirar o mouse da linha
+   é o caminho normal, e olhar o hover deixaria o véu por cima do cursor
+   exatamente aí.
+
+   Voltam ao primeiro movimento do mouse (ver `data-typing` em OutlineLine), que
+   é sempre o que antecede um clique. Por isso também não há `pointer-events:
+   none`: o grupo já está visível quando o clique chega. */
+.linha-estrutura[data-typing='true'] .linha-acoes {
+  opacity: 0;
+}
+
+.linha-acoes .btn {
+  padding: 4px 9px;
+  border-radius: 4px;
+  color: var(--giz-2);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.linha-acoes .btn:hover:not([disabled]) {
+  color: var(--giz);
+  background: var(--tinta-3);
+}
+
+.linha-acoes .btn[disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Acrescentar é a ação construtiva da linha: ganha o âmbar no hover e uma
+   separação dos controles de nível, para não virar mais um botão igual. */
+.botao-adicionar {
+  margin-right: var(--e-2);
+  font-size: 15px;
+}
+
+.botao-adicionar:hover:not([disabled]) {
+  color: var(--ouro);
+}
+
+.acao-nova-linha {
+  margin-top: var(--e-4);
+}
+
+/* Modo Check — a mesma lista, lida. O recuo, a numeração e o rótulo de nível
+   são os da estrutura; o que muda é que a linha não tem campo nenhum e ganha
+   uma caixa. */
+.linha-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-1);
+  border-bottom: 1px solid var(--linha-fraca);
+  transition: background 0.15s;
+}
+
+.linha-check:hover {
+  background: var(--tinta-2);
+}
+
+.linha-check[data-level='1'] {
+  padding-left: var(--e-8);
+}
+
+.linha-check[data-level='2'] {
+  padding-left: var(--e-14);
+}
+
+.linha-check[data-level='0'] .rotulo-nivel {
+  color: var(--ouro);
+}
+
+/* A caixa: um controle de verdade, com os três estados dizendo cada um a sua
+   coisa por preenchimento e contorno, nunca só por cor (RULE-check-10). */
+.caixa-check,
+.caixa-check-vazia {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: var(--e-1);
+}
+
+.caixa-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--linha-2);
+  border-radius: var(--e-1);
+  font: 500 12px/1 var(--font-dados);
+  color: transparent;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.caixa-check:hover {
+  border-color: var(--ouro);
+}
+
+.caixa-check[data-state='checked'] {
+  background: var(--ouro);
+  border-color: var(--ouro);
+  color: var(--tinta);
+}
+
+/* Parcial: contorno âmbar e o traço, sem preencher. Preencher diria "pronto"
+   para uma subárvore que ainda tem trabalho aberto. */
+.caixa-check[data-state='partial'] {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+
+.linha-check .linha-corpo {
+  gap: var(--e-1);
+  padding-top: 2px;
+}
+
+/* Título como texto: a mesma escada de estilo do modo Estrutura, sem campo. */
+.titulo-check {
+  padding: var(--e-1) var(--e-2);
+  word-break: break-word;
+}
+
+.linha-check[data-state='checked'] .titulo-check {
+  color: var(--fumaca);
+}
+
+.descricao-check {
+  font: 400 14px/1.55 var(--font-corpo);
+  color: var(--giz-2);
+  padding-left: var(--e-2);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+  .linha-controles-nivel {
+    width: 46px;
+  }
+
+  .linha-estrutura[data-level='1'],
+  .linha-check[data-level='1'] {
+    padding-left: var(--e-4);
+  }
+
+  .linha-estrutura[data-level='2'],
+  .linha-check[data-level='2'] {
+    padding-left: var(--e-8);
+  }
+
+  /* Os controles de modo caem para a linha de baixo em vez de espremer o nome
+     do NoteOn: o cabeçalho já é `flex-wrap`. */
+  .modos-noteon {
+    margin-left: 0;
+  }
+}
+
+/* Quanto do curso já foi marcado. Mesma voz de máquina da marca de gravação:
+   é dado, não título. */
+.progresso-check {
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}

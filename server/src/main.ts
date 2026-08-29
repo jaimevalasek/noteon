@@ -9,8 +9,8 @@ import { APP_SLUG } from './http/apiCatalog.js';
 const port = Number(process.env.BACKEND_PORT) || 3301;
 
 const version = runMigrations(db(), databaseFile());
-process.stdout.write(`[clave] banco em ${databaseFile()} (schema v${version})\n`);
+process.stdout.write(`[noteon] banco em ${databaseFile()} (schema v${version})\n`);
 
 createApp().listen(port, '0.0.0.0', () => {
-  process.stdout.write(`[clave] api do app ${APP_SLUG} escutando em http://localhost:${port}\n`);
+  process.stdout.write(`[noteon] api do app ${APP_SLUG} escutando em http://localhost:${port}\n`);
 });

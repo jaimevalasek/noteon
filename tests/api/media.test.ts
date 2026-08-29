@@ -18,7 +18,7 @@ async function upload(fileName: string, body: Buffer) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/octet-stream',
-      'x-clave-filename': encodeURIComponent(fileName)
+      'x-noteon-filename': encodeURIComponent(fileName)
     },
     body: new Uint8Array(body)
   });
@@ -34,7 +34,7 @@ afterAll(async () => {
   await server.close();
 });
 
-describe('AC-clave-26 — anexar arquivo copia para a pasta de mídia com caminho relativo', () => {
+describe('AC-noteon-03 — enviar arquivo copia para a pasta de mídia com caminho relativo', () => {
   it('grava o arquivo e devolve um caminho relativo, nunca o caminho da máquina', async () => {
     const content = Buffer.concat([PNG_HEADER, Buffer.from('conteúdo de imagem')]);
     const { status, body } = await upload('print da planilha.png', content);
@@ -52,7 +52,7 @@ describe('AC-clave-26 — anexar arquivo copia para a pasta de mídia com caminh
 
   it('serve de volta o arquivo gravado', async () => {
     const content = Buffer.concat([WEBM_HEADER, Buffer.from('bytes do vídeo')]);
-    const { body } = await upload('curva.webm', content);
+    const { body } = await upload('aula-01.webm', content);
 
     const response = await fetch(`${server.url}/api/media/${body.media.path}`);
     expect(response.status).toBe(200);

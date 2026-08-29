@@ -1,0 +1,32 @@
+{
+  "packet_id": "sha256:b085a2b138dc9647d90c474090186a6fe0435bb780b3a3233b9d9f6c5e242e18",
+  "schema_version": "review-packet/v1",
+  "feature_slug": "noteon",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-noteon.md",
+    "sha256": "41bc433d7287f5d58c56469de2e1880032c3b56a933d16979f0e3db26bedd336",
+    "bytes": 34728
+  },
+  "authorities": [
+    {
+      "kind": "project-context",
+      "path": ".aioson/context/project.context.md",
+      "sha256": "1e983a13cde72259421318a9b77d8cfd39c3148e42991a496e0e34335cf8d0c5",
+      "bytes": 1331
+    }
+  ],
+  "reference_path": ".aioson/skills/process/review-intelligence/references/specification.md",
+  "challenge_lenses": [
+    "coverage",
+    "ambiguity",
+    "edge-cases",
+    "failure-modes",
+    "ownership",
+    "verifiability"
+  ],
+  "max_passes": 2,
+  "prepared_at": "2026-08-27T02:54:38.701Z"
+}

@@ -1,24 +1,26 @@
 ---
-last_updated: 2026-08-26
-active_feature: pontos-aninhados
-active_phase: 10
-next_step: "Planos A e B concluídos e verificados"
+last_updated: 2026-08-29
+active_feature: workspaces
+active_phase: 3
+next_step: "nada pendente: simple plan concluido e verificado"
 status: in_progress
 ---
 
 # Dev State
 
-**Feature:** pontos-aninhados
+**Feature:** workspaces
 **Status:** in_progress
-**Next step:** Planos A e B concluídos e verificados
+**Next step:** nada pendente: simple plan concluido e verificado
 
 ## Context package
 
 1. project.context.md
-2. simple-plans/pontos-aninhados.md
+2. simple-plans/workspaces.md
 
 ## History
 
-- 2026-08-25: phase 10 — Converter a concha de BlockDrawer para .modal-fundo + .modal.modal-editor
-- 2026-08-26: phase 10 — Plano A concluído. Próximo: migração 4 + Beat.depth + beatRepository
-- 2026-08-26: phase 10 — Planos A e B concluídos e verificados
+- 2026-08-28: phase 1 — Fase 2: caixa na linha-mae, agregacao e modal de desmarcar
+- 2026-08-28: phase 2 — Fase 3: progresso no NoteOn aberto e no card do catalogo
+- 2026-08-28: phase 3 — Handoff para @qa: verificacao independente do modo Check
+- 2026-08-29: phase 3 — fatia 1: migracao, tipos, validacao, repositorio, servico e rota de workspace
+- 2026-08-29: phase 3 — nada pendente: simple plan concluido e verificado

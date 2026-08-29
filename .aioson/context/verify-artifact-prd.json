@@ -1,11 +1,12 @@
 {
   "generator": "aioson verify:artifact@1.0.0",
   "kind": "prd",
-  "slug": "clave",
-  "root": "C:\\dev\\playapps\\aioson-crave-2",
-  "mode": "advisory",
+  "slug": "check-mode",
+  "root": "C:\\dev\\playapps\\aioson-noteon",
+  "mode": "blocking",
   "ok": true,
   "blocking": false,
+  "verdict": "pass",
   "issues": [],
   "warnings": [],
   "checks": [
@@ -16,19 +17,27 @@
     }
   ],
   "metrics": {
-    "caps_total": 14,
-    "caps_required": 12,
-    "fit_rows": 13,
-    "ac_rows": 52,
-    "proms_total": 14,
-    "proms_covered": 14,
+    "caps_total": 5,
+    "caps_required": 5,
+    "fit_rows": 5,
+    "ac_rows": 28,
+    "proms_total": 0,
+    "proms_covered": 0,
     "fit_rows_without_path": 0,
     "cited_paths_missing": 0,
     "weak_evidence_rows": 0,
-    "prototype_status": "current",
+    "prototype_status": "none",
     "material_states_missing": [],
-    "file": ".aioson/context/prd-clave.md",
-    "briefing_read": true
+    "business_rules": {
+      "rows": 14,
+      "without_ac": 0
+    },
+    "decision_branches": {
+      "rows": 20,
+      "without_ac": 0
+    },
+    "file": ".aioson/context/prd-check-mode.md",
+    "briefing_read": false
   },
   "exitCode": 0
 }

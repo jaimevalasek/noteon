@@ -4,8 +4,8 @@ import './modal.css';
 
 export interface ModalAction {
   label: string;
-  /** `ouro` é o gate (decisão humana); `perigo` é a confirmação destrutiva. */
-  intent?: 'ouro' | 'perigo' | 'fantasma';
+  /** `primary` é o gate (decisão humana); `danger` é a confirmação destrutiva. */
+  intent?: 'primary' | 'danger' | 'ghost';
   onSelect?: () => void;
   /** Ação que valida antes de fechar mantém o modal aberto e fecha por conta própria. */
   keepOpen?: boolean;
@@ -20,9 +20,9 @@ interface ModalProps {
 }
 
 const INTENT_CLASS: Record<NonNullable<ModalAction['intent']>, string> = {
-  ouro: 'btn-ar',
-  perigo: 'btn-perigo',
-  fantasma: 'btn-fantasma'
+  primary: 'btn-primary',
+  danger: 'btn-danger',
+  ghost: 'btn-ghost'
 };
 
 /**
@@ -45,10 +45,16 @@ export function Modal({ title, consequence, children, actions, onDismiss }: Moda
   }, [onDismiss]);
 
   useEffect(() => {
+    // Guardar quem abriu o modal e devolver o foco a ele no fim: fechar tem de
+    // deixar o usuário exatamente onde estava, não no começo da página.
+    const opener = document.activeElement as HTMLElement | null;
     const focusable = dialogRef.current?.querySelector<HTMLElement>(
       'input, textarea, select, button'
     );
     focusable?.focus();
+    return () => {
+      if (opener && document.contains(opener)) opener.focus();
+    };
   }, []);
 
   return (
@@ -56,7 +62,12 @@ export function Modal({ title, consequence, children, actions, onDismiss }: Moda
       className="modal-fundo"
       data-testid="modal"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onDismiss();
+        if (event.target !== event.currentTarget) return;
+        // Sem `preventDefault`, o próprio `mousedown` no fundo joga o foco no
+        // `body` depois de o modal já ter devolvido o foco a quem o abriu, e o
+        // usuário perde o lugar onde estava.
+        event.preventDefault();
+        onDismiss();
       }}
     >
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={dialogRef}>
@@ -68,7 +79,7 @@ export function Modal({ title, consequence, children, actions, onDismiss }: Moda
             <button
               key={action.label}
               type="button"
-              className={`btn ${INTENT_CLASS[action.intent ?? 'fantasma']}`}
+              className={`btn ${INTENT_CLASS[action.intent ?? 'ghost']}`}
               onClick={() => {
                 if (action.keepOpen) {
                   action.onSelect?.();

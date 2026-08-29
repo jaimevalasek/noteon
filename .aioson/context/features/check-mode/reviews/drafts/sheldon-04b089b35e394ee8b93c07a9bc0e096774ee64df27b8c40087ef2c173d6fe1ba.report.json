@@ -1,0 +1,233 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:04b089b35e394ee8b93c07a9bc0e096774ee64df27b8c40087ef2c173d6fe1ba",
+  "feature_slug": "check-mode",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-check-mode.md",
+    "sha256": "da91bb2531e847ee436e28019c68bcf270caab6959936e5018f0124d51fff1b9"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "Duas passadas independentes sobre o PRD do modo Check, com inspecao propria de cada caminho citado no Current System Fit. Nove achados, todos reparados em lugar: tres criticos (touchNoteOn contradizendo AC-check-09; RULE-check-01 tornando avancar/recuar nivel uma perda de dados; a reescrita estrutural apagando marcacao sem nenhuma regra que a proibisse), dois maiores de modo de falha e borda (adoptNodes nao repintando a linha marcada; linha em branco inflando o denominador do progresso), e quatro de cobertura e verificabilidade (catalogo GET /api/aioson-play, preservacao de dados na migracao, estados materiais de carregamento e ponto de quebra, evidencia misturada em AC-check-21). O PRD saiu com 5 CAP, 29 AC, 14 RULE e 20 BR, kind=prd limpo e classificacao MEDIUM reavaliada apos os reparos. Nenhuma pergunta bloqueante em aberto: Planner pode sequenciar sem inventar comportamento de produto.",
+  "findings": [
+    {
+      "id": "REVIEW-CHECK-001",
+      "lens": "failure-modes",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "CRITICO. AC-check-09 prometia que marcar nao altera updated_at, mas o PRD apontava o fit de CAP-check-mark para PATCH /noteons/:id/nodes/:nodeId sem notar que esse caminho chama touchNoteOn a cada gravacao. Acompanhar um curso reordenaria o catalogo por baixo do destaque configurado em highlight.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/services/outlineService.ts",
+          "detail": "patchNode chama touchNoteOn(db, noteonId, nowIso()) em toda gravacao de linha"
+        },
+        {
+          "type": "artifact",
+          "path": "server/src/repositories/noteonRepository.ts",
+          "detail": "listNoteOns ordena por n.highlight DESC, n.updated_at DESC na linha 51; updateHighlight na linha 88 ja documenta o precedente de deixar updated_at intocado"
+        }
+      ],
+      "impact": "O criterio de aceite contradizia o comportamento atual do boundary citado, e Planner herdaria a contradicao como se fosse reuso.",
+      "recommendation": "Fit row de CAP-check-mark reescrito para nomear touchNoteOn como delta obrigatorio, com o precedente updateHighlight; RULE-check-02 passou a citar os dois caminhos.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum: o delta esta nomeado no fit, na regra e em AC-check-09."
+    },
+    {
+      "id": "REVIEW-CHECK-002",
+      "lens": "edge-cases",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "CRITICO. RULE-check-01 dizia que a linha com descendentes nao guarda estado proprio. Isso tornava avancar e recuar nivel uma perda de dados: uma folha marcada que ganha uma filha perderia a marcacao para sempre, e recuar a filha nao a devolveria.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-check-mode.md",
+          "detail": "RULE-check-01 e BR-check-16 na primeira redacao"
+        },
+        {
+          "type": "artifact",
+          "path": "src/features/outline/outlineTree.ts",
+          "detail": "shiftDepth e moveNode movem a subarvore inteira; avancar e recuar nivel sao acoes rotineiras da tela"
+        }
+      ],
+      "impact": "Uma acao de estrutura rotineira apagaria progresso sem aviso e sem caminho de volta.",
+      "recommendation": "RULE-check-01 reescrita: toda linha guarda a propria marcacao e a derivacao vale so para exibicao. BR-check-16 corrigida e BR-check-17 acrescentada para o retorno a folha; AC-check-14 passou a exigir o ciclo avancar-recuar sem perda.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum: o ciclo de ida e volta virou comportamento observavel em AC-check-14."
+    },
+    {
+      "id": "REVIEW-CHECK-003",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "CRITICO. Nenhuma regra vinculava a marcacao ao caminho de escrita estrutural. replaceOutline reescreve a lista inteira do NoteOn a cada acao estrutural e validateOutline monta cada linha a partir de uma lista fechada de campos, entao um estado que nao atravessa esse caminho seria apagado na primeira linha criada, sem erro na tela.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/services/outlineService.ts",
+          "detail": "replaceOutline chama replaceOutlineRows dentro de uma transacao e reescreve tudo"
+        },
+        {
+          "type": "artifact",
+          "path": "shared/validation/outline.ts",
+          "detail": "validateOutline monta OutlineNodeInput com lista fixa: id, title, depth, style, styleLocked, description, mediaUrl"
+        }
+      ],
+      "impact": "AC-check-14 e AC-check-15 prometiam preservacao sem nenhuma regra que obrigasse o caminho de escrita a carrega-la.",
+      "recommendation": "RULE-check-12 acrescentada e citada por AC-check-14 e AC-check-15; fit row de CAP-check-cascade passou a nomear a reescrita completa como delta obrigatorio.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum: a invariante esta escrita e provada por dois criterios."
+    },
+    {
+      "id": "REVIEW-CHECK-004",
+      "lens": "failure-modes",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MAIOR. adoptNodes preserva o objeto antigo da linha quando a julga inalterada, comparando campo a campo exatamente title, depth, style, styleLocked, description, mediaUrl e position. Uma linha cuja unica mudanca fosse a marcacao seria julgada igual e a linha memoizada nao repintaria: gravacao bem-sucedida, tela sem mudanca.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/core/store.ts",
+          "detail": "adoptNodes compara sete campos nominais para preservar identidade de objeto e sustentar a memoizacao de 300 linhas"
+        }
+      ],
+      "impact": "O modo de falha mais provavel da entrega nao tinha criterio de aceite nenhum e passaria por QA como intermitencia.",
+      "recommendation": "RULE-check-13 e AC-check-23 acrescentadas, cobrindo a linha marcada e as alcancadas pela cascata.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum: virou criterio com smoke no app real."
+    },
+    {
+      "id": "REVIEW-CHECK-005",
+      "lens": "edge-cases",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MAIOR. A estrutura acumula linha em branco enquanto o autor escreve, e o PRD nao dizia o que uma linha sem titulo, sem descricao e sem midia faz no modo Check. Conta-la no denominador faria nenhum curso chegar ao fim.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/features/outline/outlineTree.ts",
+          "detail": "isEmptyLine ja define essa linha como conteudo nenhum: remover nao perde nada, entao nao confirma"
+        },
+        {
+          "type": "artifact",
+          "path": "src/features/outline/OutlinePage.tsx",
+          "detail": "linha 150 remove a linha vazia sem confirmacao"
+        }
+      ],
+      "impact": "Dois implementadores capazes produziriam contagens incompativeis a partir do mesmo texto.",
+      "recommendation": "RULE-check-14, BR-check-20 e AC-check-28 acrescentadas; RULE-check-04 e AC-check-16 passaram a excluir a linha sem conteudo do total.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum: o produto reusa a definicao de vazio que ja existe no codigo."
+    },
+    {
+      "id": "REVIEW-CHECK-006",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MAIOR. O contrato do AIOSON Play exige que GET /api/aioson-play liste so endpoints reais e descreva seus campos, e apiCatalog.ts enumera nominalmente os campos de corpo do PATCH de linha. Estender a escrita sem atualizar o catalogo quebra o Bridge App e o LLM orquestrador. Nao havia criterio.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/http/apiCatalog.ts",
+          "detail": "PATCH /api/noteons/:id/nodes/:nodeId lista title, style, styleLocked, description e mediaUrl um a um"
+        },
+        {
+          "type": "artifact",
+          "path": "CLAUDE.md",
+          "detail": "regra 7 da integracao com o Play: exponha GET /api/aioson-play e liste apenas endpoints que existem"
+        }
+      ],
+      "impact": "Regra de projeto vinculante sem criterio de aceite correspondente.",
+      "recommendation": "AC-check-24 acrescentada.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum."
+    },
+    {
+      "id": "REVIEW-CHECK-007",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MAIOR. Nao havia criterio de preservacao de dados na migracao aditiva, apesar de o produto ja ter o precedente em AC-highlight-16 e de migrations.ts rodar a cadeia a cada boot.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/db/migrations.ts",
+          "detail": "runMigrations aplica pendentes a cada boot, com backup previo; addColumn existe justamente para aguentar reaplicacao"
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-highlight.md",
+          "detail": "AC-highlight-16 e o precedente de aceite para migracao sobre banco com dados"
+        }
+      ],
+      "impact": "Um banco de producao com cursos escritos poderia perder linhas sem que nenhum criterio cobrisse a perda.",
+      "recommendation": "AC-check-25 acrescentada, com evidencia de teste de persistencia migrando um banco na versao anterior.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum."
+    },
+    {
+      "id": "REVIEW-CHECK-008",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MENOR. O contrato de aprovacao exige criterio ou deferimento declarado para cada estado material. Faltavam o estado de carregamento do modo Check, o comportamento no ponto de quebra que o produto ja pratica, e a declaracao explicita de permissao negada e de larguras de telefone e tablet.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/features/outline/outline.css",
+          "detail": "@media (max-width: 900px) ja existe, assim como em src/ui/chrome.css e src/features/noteons/noteons.css"
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/done/noteon/prd-noteon.md",
+          "detail": "o deferimento de telefone e tablet ja e precedente declarado do projeto"
+        }
+      ],
+      "impact": "Estado material sem criterio e perda silenciosa, nao simplificacao.",
+      "recommendation": "AC-check-26 e AC-check-27 acrescentadas; permissao negada e larguras de telefone e tablet viraram deferimentos declarados nos itens 7 e 8 de Fora de escopo.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Larguras abaixo de 900px seguem sem criterio, por deferimento declarado e alinhado ao alvo do webview desktop do Play."
+    },
+    {
+      "id": "REVIEW-CHECK-009",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "MENOR. AC-check-21 misturava uma afirmacao automatizavel (uma gravacao so) com uma medicao manual (200 ms) numa evidencia unica de medicao manual, e a metade automatizavel ja era coberta por AC-check-10 e AC-check-11.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-check-mode.md",
+          "detail": "AC-check-21 na primeira redacao declarava apenas medicao manual"
+        }
+      ],
+      "impact": "A declaracao de evidencia e vinculante no fechamento: uma afirmacao automatizavel escondida atras de evidencia manual troca cobertura de regressao por uma passada visual.",
+      "recommendation": "AC-check-21 estreitada para a medicao de 200 ms, apontando AC-check-10 para a gravacao unica.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum."
+    }
+  ],
+  "completed_at": "2026-08-28T05:10:00.000Z"
+}

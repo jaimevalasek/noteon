@@ -1,0 +1,43 @@
+{
+  "feature": "check-mode",
+  "contract_mode": "builder",
+  "governor": {
+    "max_steps": 50,
+    "error_streak_limit": 5,
+    "cost_ceiling_tokens": null,
+    "max_runtime_minutes": null,
+    "max_changed_files": null,
+    "max_diff_lines": null
+  },
+  "forbidden_files": [],
+  "criteria": [
+    {
+      "id": "RG-build",
+      "description": "A tipagem do frontend e do servidor passa com o modo de leitura e a marcação no domínio, e o bundle de produção é gerado de verdade",
+      "assertion": "pnpm build sai com código 0",
+      "binary": true,
+      "verification": "pnpm build"
+    },
+    {
+      "id": "RG-migrate",
+      "description": "AC-check-25 — a migração 4 aplica num banco novo, `view_mode` e `checked` existem e nenhuma tabela nova entra: EXPECTED_TABLES e user_version conferem no disco",
+      "assertion": "pnpm exec tsx scripts/migrate-check.mjs sai com código 0 com as tabelas de EXPECTED_TABLES criadas e user_version igual a LATEST_VERSION",
+      "binary": true,
+      "verification": "pnpm exec tsx scripts/migrate-check.mjs"
+    },
+    {
+      "id": "RG-boot",
+      "description": "O backend sobe na porta injetada pelo Play, responde /api/health e /api/aioson-play com a rota de modo já anunciada, e o que foi gravado sobrevive ao restart do processo",
+      "assertion": "node scripts/smoke-boot.mjs sai com código 0",
+      "binary": true,
+      "verification": "node scripts/smoke-boot.mjs"
+    },
+    {
+      "id": "RG-smoke",
+      "description": "O modo Check ponta a ponta no app real: trocar entre Estrutura e Check, reabrir no modo deixado, marcar e desmarcar linha e subárvore, cascata com confirmação, agregação da linha-mãe, progresso no NoteOn e no catálogo, falha de escrita devolvendo a caixa",
+      "assertion": "pnpm test:e2e sai com código 0",
+      "binary": true,
+      "verification": "pnpm test:e2e"
+    }
+  ]
+}

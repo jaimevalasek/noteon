@@ -1,0 +1,13 @@
+{
+  "feature": "noteon",
+  "bypassed_at": "2026-08-27T17:42:29.513Z",
+  "source": "interactive_confirmation",
+  "blockers": [
+    {
+      "gate": "harness_done",
+      "code": "harness_done_gate_blocked",
+      "forceable": true,
+      "message": "[Harness Done Gate BLOCKED] Feature \"noteon\" did not pass the binary contract (ready_for_done_gate=false). Run 'aioson harness:validate' and 'aioson harness:apply-validation' until overall_score=1, or pass --force for an emergency override."
+    }
+  ]
+}

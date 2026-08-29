@@ -14,7 +14,7 @@ interface ToastEntry {
 
 interface ToastApi {
   push(message: string, action?: ToastAction): void;
-  /** Some com os avisos pendentes — o Palco é tela capturada e não os carrega. */
+  /** Some com os avisos pendentes de uma vez. */
   clear(): void;
 }
 

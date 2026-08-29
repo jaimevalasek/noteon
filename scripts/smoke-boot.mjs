@@ -1,6 +1,6 @@
 // RG-boot — sobe o backend real numa porta livre, com um AIOSON_APP_DIR
 // descartável, e confere o caminho de produção: health, catálogo de rotas e a
-// gravação de uma pauta que sobrevive à reabertura do processo.
+// gravação de um NoteOn que sobrevive à reabertura do processo.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clave-smoke-'));
+const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'noteon-smoke-'));
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -57,12 +57,12 @@ async function run() {
 
   let backend = startBackend(port);
   const health = await waitForHealth(baseUrl);
-  if (!health.ok || health.slug !== 'clave') {
+  if (!health.ok || health.slug !== 'noteon') {
     throw new Error(`/api/health inesperado: ${JSON.stringify(health)}`);
   }
 
   const catalog = await (await fetch(`${baseUrl}/api/aioson-play`)).json();
-  if (catalog.slug !== 'clave' || !Array.isArray(catalog.endpoints) || !catalog.endpoints.length) {
+  if (catalog.slug !== 'noteon' || !Array.isArray(catalog.endpoints) || !catalog.endpoints.length) {
     throw new Error(`/api/aioson-play inesperado: ${JSON.stringify(catalog)}`);
   }
   // Rotas com parâmetro (`:id`) ou curinga (`{*resto}`) precisam de um alvo real
@@ -76,13 +76,13 @@ async function run() {
   }
 
   const created = await (
-    await fetch(`${baseUrl}/api/rundowns`, {
+    await fetch(`${baseUrl}/api/noteons`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'Live do smoke de boot', date: '2026-08-18' })
+      body: JSON.stringify({ title: 'NoteOn do smoke de boot' })
     })
   ).json();
-  if (!created.rundown?.id) throw new Error('POST /api/rundowns não devolveu a pauta criada');
+  if (!created.noteon?.id) throw new Error('POST /api/noteons não devolveu o NoteOn criado');
 
   // Fechar e reabrir o processo: os dados vivem em disco, não em memória.
   backend.kill();
@@ -90,18 +90,18 @@ async function run() {
 
   backend = startBackend(port);
   await waitForHealth(baseUrl);
-  const listed = await (await fetch(`${baseUrl}/api/rundowns`)).json();
-  const survived = listed.rundowns.some((rundown) => rundown.id === created.rundown.id);
+  const listed = await (await fetch(`${baseUrl}/api/noteons`)).json();
+  const survived = listed.noteons.some((noteon) => noteon.id === created.noteon.id);
   backend.kill();
   await new Promise((resolve) => backend.once('exit', resolve));
 
-  if (!survived) throw new Error('a pauta criada não sobreviveu ao restart do backend');
+  if (!survived) throw new Error('o NoteOn criado não sobreviveu ao restart do backend');
 
-  const dbFile = path.join(appDir, 'data', 'clave.db');
+  const dbFile = path.join(appDir, 'data', 'noteon.db');
   if (!fs.existsSync(dbFile)) throw new Error(`banco não encontrado em ${dbFile}`);
 
   process.stdout.write(
-    `smoke-boot OK — porta ${port}, ${catalog.endpoints.length} rotas no catálogo, pauta persistida em ${dbFile}\n`
+    `smoke-boot OK — porta ${port}, ${catalog.endpoints.length} rotas no catálogo, NoteOn persistido em ${dbFile}\n`
   );
 }
 

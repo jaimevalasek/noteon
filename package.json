@@ -1,9 +1,9 @@
 {
-  "name": "clave",
+  "name": "noteon",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Pauta viva para lives — módulo do AIOSON Play",
+  "description": "Autoria de estrutura de curso — app do AIOSON Play",
   "scripts": {
     "dev": "concurrently --names backend,frontend --prefix-colors blue,magenta \"pnpm:dev:server\" \"pnpm:dev:web\"",
     "dev:server": "tsx watch server/src/main.ts",

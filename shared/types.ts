@@ -1,142 +1,128 @@
-// Modelo de domínio do Clave, compartilhado entre servidor e interface.
+// Modelo de domínio do NoteOn, compartilhado entre servidor e interface.
 // Vocabulário do produto (pt-BR) → identificadores (en):
-// Pauta=Rundown · Bloco=Block · Ponto=Beat · Resgate=rescue
-// Execução=Run · Trajeto=RunStep · Acervo=LibraryItem · Anexo=Attachment
-
-/** Etiquetas de cor do bloco. Não são estrutura: a pauta é uma linha só. */
-export const TRACK_LANES = ['topic', 'media', 'interaction', 'guest'] as const;
-export type TrackLane = (typeof TRACK_LANES)[number];
-
-/** Todas as etiquetas: as quatro da pauta mais a reserva de resgate. */
-export const BLOCK_TYPES = [...TRACK_LANES, 'rescue'] as const;
-export type BlockType = (typeof BLOCK_TYPES)[number];
-
-export const ATTACHMENT_TYPES = ['video', 'image', 'link', 'code', 'chat', 'file'] as const;
-export type AttachmentType = (typeof ATTACHMENT_TYPES)[number];
-
-export interface Attachment {
-  id: string;
-  type: AttachmentType;
-  label: string;
-  /** Caminho relativo dentro da pasta de mídia do app, ou URL http(s). Nunca caminho absoluto. */
-  path: string;
-  /** Texto pronto para colar — usado por `code` e `chat`. */
-  content: string;
-  /** Quando verdadeiro, o anexo toma a tela capturada; caso contrário abre no painel privado. */
-  fullscreen: boolean;
-  position: number;
-}
+// NoteOn=NoteOn · Módulo/Item/Subitem=OutlineNode (por `depth`) · Estilo=LineStyle
 
 /**
- * Ponto do bloco: uma linha do que você vai falar, que só entra na tela do
- * Palco quando você chega nela. O nome em código é `Beat` porque `RunStep` já é
- * o passo do trajeto gravado — são coisas diferentes.
+ * Conjunto fechado de estilos de linha. `h1` existe como escolha do autor, mas
+ * nunca como padrão: o `h1` da tela é o nome do NoteOn (RULE-noteon-04).
  */
-export interface Beat {
+export const LINE_STYLES = ['h1', 'h2', 'h3', 'text', 'bold'] as const;
+export type LineStyle = (typeof LINE_STYLES)[number];
+
+/**
+ * Uma linha da estrutura do curso. A árvore mora na lista plana: `depth` diz o
+ * nível (0 Módulo, 1 Item, 2 Subitem) e o pai é a linha anterior mais próxima
+ * com `depth` menor. A ordem de leitura é `position`.
+ */
+export interface OutlineNode {
   id: string;
-  text: string;
-  /** Imagem que entra junto com o ponto: caminho na pasta de mídia ou URL http(s). Vazio = sem imagem. */
-  imagePath: string;
-  /** Já foi falado. `Entrar no ar` desmarca os pontos da pauta inteira. */
-  done: boolean;
-  /**
-   * Profundidade do sub-ponto: 0 é ponto de topo, 1 e 2 são sub-pontos. A lista
-   * continua plana e ordenada por `position`; o pai de um ponto é o anterior
-   * mais próximo com `depth` menor. É estrutura visual, não regra de fluxo — o
-   * Palco revela e marca um ponto por vez nesta mesma ordem, atravessando níveis.
-   */
+  title: string;
+  /** 0 Módulo · 1 Item · 2 Subitem. Não existe quarto nível (RULE-noteon-03). */
   depth: number;
+  style: LineStyle;
+  /** O autor escolheu o estilo à mão: trocar o nível não o reescreve (RULE-noteon-05). */
+  styleLocked: boolean;
+  /** Descrição opcional da linha. Vazio = sem descrição (RULE-noteon-06). */
+  description: string;
+  /** Link de mídia da linha: caminho na pasta de mídia do app ou URL http(s). Vazio = sem mídia. */
+  mediaUrl: string;
+  /**
+   * Marcação própria da linha no modo Check. Toda linha guarda a dela; o que a
+   * linha **mostra** é derivado da árvore, e a derivação nunca reescreve este
+   * valor — é o que faz avançar e recuar nível serem ida e volta sem perda
+   * (RULE-check-01).
+   */
+  checked: boolean;
   position: number;
 }
 
-export interface Block {
-  id: string;
-  rundownId: string;
-  type: BlockType;
-  title: string;
-  /** Nota privada do apresentador: nunca renderiza na camada pública. */
-  note: string;
-  durationMinutes: number;
-  /** Invariante do domínio: `type === 'rescue'` ⇒ `position === null`. */
-  position: number | null;
-  /** Item do acervo que originou este bloco, quando veio de lá. */
-  libraryItemId: string | null;
-  attachments: Attachment[];
-  beats: Beat[];
-}
+/**
+ * Destaque do NoteOn no catálogo: 0 normal, 1 destaque, 2 super destaque. Não
+ * existe quarto estado (RULE-highlight-01), e o normal é a ausência de destaque,
+ * não um terceiro destaque (RULE-highlight-07).
+ */
+export const HIGHLIGHT_LEVELS = [0, 1, 2] as const;
+export type HighlightLevel = (typeof HIGHLIGHT_LEVELS)[number];
 
-export interface Rundown {
-  id: string;
-  title: string;
-  /** Data da live em ISO curto (`AAAA-MM-DD`). */
-  date: string;
-  createdAt: string;
-  updatedAt: string;
-  lastOpenedAt: string;
-}
+/** Níveis que carregam rótulo e cor. O normal fica de fora por definição. */
+export const HIGHLIGHT_TIER_LEVELS = [1, 2] as const;
+export type HighlightTierLevel = (typeof HIGHLIGHT_TIER_LEVELS)[number];
 
-export interface RundownSummary extends Rundown {
-  trackBlockCount: number;
-  rescueBlockCount: number;
-  plannedMinutes: number;
-  openRunId: string | null;
-  lastFinishedRunId: string | null;
-}
+/**
+ * Conjunto fechado de cores do destaque (RULE-highlight-06). O que grava é o
+ * nome do token, nunca o hexadecimal: `src/ui/tokens.css` continua sendo a única
+ * fonte da cor. `danger` fica fora de propósito — ele já significa exclusão em
+ * todo modal do produto.
+ */
+export const HIGHLIGHT_COLORS = ['gold', 'green', 'sky', 'lilac', 'smoke'] as const;
+export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
 
-export interface RunStep {
-  id: string;
-  runId: string;
-  /** Pode apontar para um bloco já excluído: o trajeto guarda o snapshot (AC-clave-47). */
-  blockId: string | null;
-  blockTitle: string;
-  blockType: BlockType;
-  libraryItemId: string | null;
-  startOffsetSeconds: number;
-  actualSeconds: number | null;
-  plannedSeconds: number;
-  wasRescue: boolean;
-  sequence: number;
-}
-
-export interface Run {
-  id: string;
-  rundownId: string | null;
-  /** Snapshot do título: o relatório sobrevive à exclusão da pauta. */
-  rundownTitle: string;
-  startedAt: string;
-  endedAt: string | null;
-  steps: RunStep[];
-}
-
-export interface LibraryItem {
-  id: string;
-  title: string;
-  /** Imutável depois da promoção: a etiqueta define a cor do item. */
-  type: BlockType;
-  airCount: number;
-  lastAiredOn: string | null;
-  createdAt: string;
-  updatedAt: string;
-  attachments: Attachment[];
-  beats: Beat[];
-}
-
-/** Bloco cujo anexo local não foi encontrado no disco, devolvido pela checagem pré-live. */
-export interface PreflightProblem {
-  blockId: string;
-  blockTitle: string;
-  attachmentId: string;
-  attachmentLabel: string;
-  attachmentPath: string;
+/** Rótulo e cor de um nível, valendo para todo NoteOn que não sobrescreve. */
+export interface HighlightTier {
+  level: HighlightTierLevel;
+  label: string;
+  color: HighlightColor;
 }
 
 /**
- * Preferências de interface. Não são dado de produto (pauta, bloco, ponto,
- * anexo, execução, trajeto, acervo), mas moram no mesmo banco em disco:
- * AC-clave-40 proíbe `localStorage`, e o produto não abre exceção nem para
- * preferência.
+ * Modos de leitura do mesmo NoteOn: `outline` escreve a estrutura, `check`
+ * acompanha o que já foi feito. Não existe terceiro modo, e o modo é
+ * propriedade do NoteOn, não da sessão (RULE-check-06).
  */
-export interface Preferences {
-  /** O tour de primeira abertura já foi visto; a partir daí ele só abre pelo `Como usar`. */
-  tourSeen: boolean;
+export const VIEW_MODES = ['outline', 'check'] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
+
+/**
+ * Divisão do catálogo com nome e propósito escrito. Um workspace não é um
+ * rótulo: a descrição é o que ele guarda, e é por ela que o autor lembra o
+ * critério meses depois. Todo NoteOn mora em exatamente um workspace.
+ */
+export interface Workspace {
+  id: string;
+  title: string;
+  /** O que este workspace guarda, escrito pelo autor. Vazio = sem descrição. */
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkspaceSummary extends Workspace {
+  /** NoteOns dentro dele. É o número que decide se dá para apagá-lo. */
+  noteonCount: number;
+}
+
+export interface NoteOn {
+  id: string;
+  title: string;
+  /** Capa opcional: caminho relativo na pasta de mídia do app ou URL http(s). Vazio = sem capa. */
+  coverPath: string;
+  /** Workspace em que este NoteOn mora. Nunca vazio depois da migração 5. */
+  workspaceId: string;
+  /** 0 normal · 1 destaque · 2 super destaque. */
+  highlight: HighlightLevel;
+  /** Rótulo próprio deste NoteOn. Vazio = usa o padrão do nível (RULE-highlight-04). */
+  highlightLabel: string;
+  /** Modo em que este NoteOn foi deixado, e em que ele reabre (RULE-check-06). */
+  viewMode: ViewMode;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NoteOnSummary extends NoteOn {
+  nodeCount: number;
+  /** Linhas de trabalho marcadas neste NoteOn (RULE-check-04). */
+  checkedCount: number;
+  /** Linhas de trabalho no NoteOn: o total contra o qual o progresso é lido. */
+  checkableCount: number;
+}
+
+/** O catálogo chega numa resposta só: sem isto a lista pintaria sem destaque. */
+export interface NoteOnCatalog {
+  /** Todos os workspaces, com a contagem de cada um, na ordem de criação. */
+  workspaces: WorkspaceSummary[];
+  /** O workspace que esta resposta lista. O servidor o resolve; a tela o adota. */
+  workspaceId: string;
+  /** Só os NoteOns de `workspaceId`. */
+  noteons: NoteOnSummary[];
+  tiers: HighlightTier[];
 }

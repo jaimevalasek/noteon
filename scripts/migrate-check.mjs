@@ -12,8 +12,8 @@ import path from 'node:path';
 import { openDatabase } from '../server/src/db/database.js';
 import { EXPECTED_TABLES, LATEST_VERSION, runMigrations } from '../server/src/db/migrations.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clave-migrate-'));
-const file = path.join(dir, 'clave.db');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'noteon-migrate-'));
+const file = path.join(dir, 'noteon.db');
 
 try {
   const db = openDatabase(file);

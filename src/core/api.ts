@@ -50,7 +50,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(
       503,
       'backend_unreachable',
-      'O Clave não conseguiu falar com o próprio servidor.'
+      'O NoteOn não conseguiu falar com o próprio servidor.'
     );
   }
 

@@ -1,0 +1,69 @@
+/* Descrição da linha. A revelação é transição CSS, nunca animação em
+   JavaScript, para o bloco `prefers-reduced-motion` de motion.css alcançá-la
+   (AC-noteon-31). */
+
+.linha-descricao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  padding-left: var(--e-2);
+}
+
+.descricao-controles {
+  display: flex;
+  gap: var(--e-2);
+  align-items: center;
+}
+
+/* A ação é nomeada em texto, não por ícone (AC-noteon-20). */
+.alternar-descricao,
+.apagar-descricao {
+  padding: 2px var(--e-2);
+  border-radius: 4px;
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  transition: color 0.15s, background 0.15s;
+}
+
+.alternar-descricao:hover {
+  color: var(--giz-2);
+  background: var(--tinta-3);
+}
+
+/* Apagar perde conteúdo: fala na cor do perigo, para não se confundir com
+   esconder, que não perde nada. */
+.apagar-descricao {
+  color: var(--perigo);
+  opacity: 0.75;
+}
+
+.apagar-descricao:hover {
+  opacity: 1;
+  background: rgba(226, 93, 93, 0.1);
+}
+
+.campo-descricao {
+  resize: vertical;
+  min-height: 62px;
+  font: 400 14px/1.55 var(--font-corpo);
+  color: var(--giz-2);
+  background: var(--tinta);
+  border-color: var(--linha-fraca);
+  transition: border-color 0.15s;
+}
+
+.campo-descricao:hover {
+  border-color: var(--linha);
+}
+
+/* O pedido de descrição vive no grupo de controles da linha e some junto com
+   os irmãos, sem reservar altura em nenhuma linha. */
+.botao-descricao {
+  font-size: 13px;
+}
+
+.botao-descricao:hover {
+  color: var(--ouro);
+}

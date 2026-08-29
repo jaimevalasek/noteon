@@ -1,0 +1,321 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:b085a2b138dc9647d90c474090186a6fe0435bb780b3a3233b9d9f6c5e242e18",
+  "feature_slug": "noteon",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-noteon.md",
+    "sha256": "41bc433d7287f5d58c56469de2e1880032c3b56a933d16979f0e3db26bedd336"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "Two bounded passes over the NoteOn PRD against the repository it inherits from Clave. Fourteen material gaps found and repaired in place: save timing was undefined for an inline editor, loading and write-failure states that already exist in the base had no acceptance criteria, one acceptance criterion declared evidence the current vitest configuration cannot produce, the outline fit row hid a deliberate deletion-semantics change, and conditional behavior lived only in prose. All are closed with acceptance criteria, business rules, or declared deferrals. No blocking open question remains and every required capability has one repository-backed fit row.",
+  "findings": [
+    {
+      "id": "REVIEW-NOTEON-001",
+      "lens": "ambiguity",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The PRD promised that work survives closing and reopening the app but never said when it is written. The inherited base saves on an explicit button inside a modal editor (src/features/board/BlockDrawer.tsx:135,346), while NoteOn edits the line in place, so two capable implementers would ship incompatible behavior: one with a Salvar button, one without.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/features/board/BlockDrawer.tsx",
+          "detail": "onSave with saving state and a Salvar submit button at line 346; the modal editor gives an explicit commit point that an inline outline does not have."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "MVP scope claimed persistence without naming the write moment or any visible saving state."
+        }
+      ],
+      "impact": "Losing a course outline by closing the window is the worst failure this product can have, and the specification left that outcome to chance.",
+      "recommendation": "Resolved in place: automatic save with a visible saving state and a named retry on write failure (RULE-noteon-13, AC-noteon-32, AC-noteon-33).",
+      "alternatives": [
+        "Explicit save button for the whole outline, matching the base convention, rejected because inline editing has no natural commit point and the failure mode is unrecoverable."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Write chatter on fast typing is an implementation concern for Planner, not a product behavior change."
+    },
+    {
+      "id": "REVIEW-NOTEON-002",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "Loading and API-failure states already exist in the base screen the PRD replaces, and the PRD carried neither. A state that exists in current behavior and appears nowhere in the specification is a silent loss, not a simplification.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/features/rundowns/RundownListPage.tsx",
+          "detail": "Line 63 renders LoadingSkeleton while the list is null; line 58 renders ErrorBanner with onRetry for read failure; line 71 renders ErrorBanner for write failure."
+        }
+      ],
+      "impact": "QA would have had no criterion to fail against, and the rewrite could have shipped a blank screen where the base showed a skeleton and a retry.",
+      "recommendation": "Resolved in place: AC-noteon-35 for the loading skeleton and AC-noteon-33 for read failure with retry and write failure without losing on-screen work.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-003",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "AC-noteon-13 declared its evidence as a vitest DOM test, but the project's vitest configuration runs environment 'node' and includes only tests/unit and tests/api. The promised verification could not be produced without adding a DOM environment that nothing else in the project needs.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "vitest.config.ts",
+          "detail": "environment: 'node', include: ['tests/unit/**/*.test.ts', 'tests/api/**/*.test.ts'], e2e excluded and delegated to Playwright."
+        }
+      ],
+      "impact": "An acceptance row whose declared mechanism does not exist cannot close at ac:test-audit time and would surface as a late QA failure.",
+      "recommendation": "Resolved in place: the level announced to screen readers is verified by a Playwright e2e assertion against the real DOM.",
+      "alternatives": [
+        "Add jsdom to vitest, rejected because Playwright already runs the real application and no other unit test needs a DOM."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-004",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The Current System Fit row for CAP-noteon-outline claimed the base already removes lines carrying the subtree, while the acceptance criteria promise subtree deletion. The base actually removes the single row and lets normalizeDepths raise the orphaned children one level. The delta was real and unnamed.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/features/board/BeatFields.tsx",
+          "detail": "Line 293 commits beats.filter((_, i) => i !== index); normalizeDepths then clamps each remaining line to previousDepth + 1, which promotes the children of a removed parent."
+        }
+      ],
+      "impact": "Planner would have read the fit row as reuse and inherited a behavior that contradicts AC-noteon-12.",
+      "recommendation": "Resolved in place: the fit row now names the deliberate change and why deleting a module must not promote its lessons to the top of the structure.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-005",
+      "lens": "edge-cases",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "Removing a line with children was specified, removing a line without children was not. With automatic save there is no cancel path, so an unconfirmed delete is immediately permanent. The first repair also made RULE-noteon-07 self-contradictory by asserting that every destructive confirmation passes through the modal.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "AC-noteon-12 covered lines with children only; RULE-noteon-07 asserted a blanket modal rule that the new empty-line branch would have violated."
+        },
+        {
+          "type": "artifact",
+          "path": "src/features/board/BeatFields.tsx",
+          "detail": "Line 293 deletes a row with no confirmation, which was safe only because the surrounding modal editor could still be cancelled before save."
+        }
+      ],
+      "impact": "Either every single line delete would demand a modal, which is unusable while outlining, or content would vanish permanently with no confirmation.",
+      "recommendation": "Resolved in place: BR-noteon-06 and BR-noteon-07 split the branch, AC-noteon-38 makes it observable, and RULE-noteon-07 was rewritten to bind on content loss rather than on the act of deleting.",
+      "alternatives": [
+        "Undo for line removal, deferred as scope the user did not ask for."
+      ],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "No undo exists; the modal is the only guard on content loss."
+    },
+    {
+      "id": "REVIEW-NOTEON-006",
+      "lens": "ownership",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "AC-noteon-27 mixed two different authorities in one sentence, forbidding the live vocabulary in code identifiers and in interface strings at once. source-code-language-convention.md governs identifiers in English; the product vocabulary governs interface strings. Collapsing them invites a copy promise to leak into schema and identifier names.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/rules/source-code-language-convention.md",
+          "detail": "Source identifiers, routes, migrations and component names stay English; user-facing text stays in the project language."
+        }
+      ],
+      "impact": "A reviewer could have read the criterion as licence to rename identifiers into Portuguese, which the rule forbids and which outranks the PRD.",
+      "recommendation": "Resolved in place: the criterion now separates the code half (drop the English live domain Rundown, Block, Beat, Run, RunStep, LibraryItem, Attachment, clave; new identifiers stay English) from the interface half (no Pauta, Bloco, Ponto, Resgate, Palco, Bancada, Acervo, AO AR).",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-007",
+      "lens": "edge-cases",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The NoteOn name was bounded at 120 characters, but the line title and the description had no bound at all, while every text field in the inherited base is bounded.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "shared/validation/beat.ts",
+          "detail": "BEAT_TEXT_MAX_LENGTH = 200; shared/validation/block.ts uses 140; shared/validation/rundown.ts uses RUNDOWN_TITLE_MAX_LENGTH = 120, which is where the PRD's 120 comes from."
+        }
+      ],
+      "impact": "Unbounded fields on a whole-list rewrite path are a persistence and rendering risk that nobody would have caught before implementation.",
+      "recommendation": "Resolved in place: RULE-noteon-14 sets 200 for the line title and 2000 for the description, proven by AC-noteon-34.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-008",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The PRD drops last_opened_at, which is exactly the column the base orders the list by, and never said what replaces it. List ordering was undefined.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/repositories/rundownRepository.ts",
+          "detail": "Line 57 orders the summary query by r.last_opened_at DESC."
+        }
+      ],
+      "impact": "Two implementers would have shipped different list orders, and neither could be called wrong.",
+      "recommendation": "Resolved in place: the list orders from most recently updated to least, recorded in AC-noteon-01 and in the catalog fit row.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-009",
+      "lens": "failure-modes",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "AC-noteon-03 rejected absolute machine paths for the cover image but said nothing about file type or size, while the media service the capability reuses already enforces an extension allowlist verified against magic bytes plus a 512 MB ceiling. A security boundary that survives only in the code it replaces is a boundary at risk during a rewrite.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "server/src/services/mediaService.ts",
+          "detail": "MAX_UPLOAD_BYTES = 512 MB at line 10; SIGNATURES table at lines 25 to 34; isAllowedExtension and matchesSignature reject unsupported_media at lines 81 to 85."
+        }
+      ],
+      "impact": "The rewrite could have kept the upload endpoint while dropping the checks, with no acceptance criterion noticing.",
+      "recommendation": "Resolved in place: AC-noteon-03 now requires rejection by type, by signature mismatch, and by size, and RULE-noteon-08 carries the security source.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-010",
+      "lens": "ownership",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "Q1, the visual origination route, was left open and marked blocking for visual work. A blocking open question cannot reach Planner, and the choice was already determined by evidence rather than by taste.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/ui/tokens.css",
+          "detail": "The design system already lives in this repository alongside fonts.css, motion.css and Modal.tsx, so it is current behavior of the code, not an artifact owned by the clave feature."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "prototype_status: none and identity_status: none, with the clave prototype and identity recorded only as excluded historical references."
+        }
+      ],
+      "impact": "Planner would have stalled on a question whose answer the repository already supplies.",
+      "recommendation": "Resolved in place: intent-first origination anchored on the in-repository design system, with declared anti-goals against the live metaphor and against bold as a default weight. Running /briefing for noteon remains available and would flip both bindings to current, requiring a new review of that section.",
+      "alternatives": [
+        "Run /briefing for noteon first and generate an owned prototype and identity, which costs a full briefing round before any implementation."
+      ],
+      "confidence": "medium",
+      "owner": "user",
+      "residual_risk": "Without an owned prototype the visual result is judged at smoke time rather than against a binding artifact. The typographic scale of the five styles is the most exposed decision."
+    },
+    {
+      "id": "REVIEW-NOTEON-011",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The 300-line ceiling existed as a limit with no expectation of what the surface does at that size, and the specification quality guidance requires performance expectations to become acceptance rows rather than prose.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "RULE-noteon-09 set the ceiling; nothing stated the behavior of the outline at the ceiling."
+        }
+      ],
+      "impact": "A ceiling with no performance expectation is a number, not a constraint QA can prove.",
+      "recommendation": "Resolved in place: AC-noteon-37 requires a 300-line NoteOn to scroll and accept line editing without freezing, measured in the Play window.",
+      "alternatives": [],
+      "confidence": "medium",
+      "owner": "sheldon",
+      "residual_risk": "The criterion is a manual smoke; a regression between releases would not be caught automatically."
+    },
+    {
+      "id": "REVIEW-NOTEON-012",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "Responsive behavior and the permission-denied state had neither an acceptance criterion nor a recorded deferral, which the approval contract treats as an unclosed material state.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "Out of scope listed eight items, none of which addressed viewport range or access denial."
+        }
+      ],
+      "impact": "Silent absence reads as an oversight during QA rather than as a decision.",
+      "recommendation": "Resolved in place: out of scope items 9 and 10 declare the desktop Play webview as the only target viewport and record that no access-denied state exists while there is no login.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-013",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "The catalog capability promises opening a NoteOn, but no criterion covered navigation, returning to the list, reloading on a NoteOn route, or a route pointing at a NoteOn that no longer exists.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": "src/core/router.ts",
+          "detail": "Hash routing with a fixed KNOWN list; an unknown or stale name returns null, so an unhandled route renders nothing."
+        }
+      ],
+      "impact": "A deleted NoteOn still reachable by hash would have shown a blank screen with no criterion violated.",
+      "recommendation": "Resolved in place: AC-noteon-36 covers open, return, reload on a NoteOn route, and the unknown NoteOn case.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    },
+    {
+      "id": "REVIEW-NOTEON-014",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "warning",
+      "description": "Conditional behavior across empty states, media resolution, validation refusals and failure handling was described in prose spread over flows and criteria, with no single place enumerating the branches before implementation.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-noteon.md",
+          "detail": "kind=prd reported eight conditional clauses with no Decision Branches table."
+        }
+      ],
+      "impact": "Branches that nobody enumerated are branches nobody implements or tests completely.",
+      "recommendation": "Resolved in place: a Decision Branches table with BR-noteon-01 through BR-noteon-19, each bound to the acceptance criterion that proves it.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "none"
+    }
+  ],
+  "completed_at": "2026-08-27T02:54:38.701Z"
+}

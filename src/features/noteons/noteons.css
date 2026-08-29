@@ -1,0 +1,260 @@
+/* Lista de NoteOns — editorial: linhas, nunca uma grade de caixas */
+.acoes-topo {
+  margin-bottom: 20px;
+}
+
+.lista-noteons {
+  border-top: 1px solid var(--linha);
+}
+
+.linha-noteon {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px var(--e-1);
+  border-bottom: 1px solid var(--linha);
+  transition: background 0.15s;
+}
+
+.linha-noteon:hover {
+  background: var(--tinta-2);
+}
+
+/* A capa e o lugar neutro ocupam exatamente a mesma caixa: sem salto de layout
+   quando a imagem falta ou falha ao carregar. */
+.capa {
+  width: 64px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-controle);
+  object-fit: cover;
+  background: var(--tinta-3);
+  border: 1px solid var(--linha);
+}
+
+.capa-vazia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--fumaca);
+}
+
+.linha-noteon .info {
+  flex: 1;
+  min-width: 0;
+}
+
+.linha-noteon .nome {
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.linha-noteon .meta {
+  color: var(--fumaca);
+  font: 500 12px var(--font-dados);
+  display: flex;
+  gap: var(--e-4);
+  margin-top: var(--e-1);
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.linha-noteon .acoes {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.linha-noteon:hover .acoes,
+.linha-noteon:focus-within .acoes {
+  opacity: 1;
+}
+
+.linha-noteon .acoes button {
+  padding: 6px var(--e-3);
+  border-radius: 4px;
+  color: var(--giz-2);
+  font: 500 12px var(--font-dados);
+}
+
+.linha-noteon .acoes button:hover {
+  color: var(--giz);
+  background: var(--tinta-3);
+}
+
+/* Campo de capa: caminho digitado e envio de arquivo na mesma linha */
+.linha-capa {
+  display: flex;
+  gap: var(--e-2);
+  align-items: center;
+}
+
+.linha-capa .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .linha-noteon {
+    flex-wrap: wrap;
+  }
+
+  .linha-noteon .acoes {
+    opacity: 1;
+    width: 100%;
+    padding-left: 84px;
+  }
+}
+
+/* Destaque no catálogo. O sinal de estado é o rótulo em texto mais a cor, e ele
+   mora em `.meta`, sempre visível — nunca dentro de `.acoes`, que baixa a
+   opacidade fora do hover. Controle pode esperar o mouse; sinal de estado não. */
+.linha-noteon[data-highlight='1'],
+.linha-noteon[data-highlight='2'] {
+  border-left: 3px solid var(--highlight-color);
+  padding-left: calc(var(--e-1) + 9px);
+}
+
+/* O super destaque pesa mais que o destaque sem depender só da cor: filete mais
+   largo e um fundo de baixa intensidade (AC-highlight-13). */
+.linha-noteon[data-highlight='2'] {
+  border-left-width: 5px;
+  padding-left: calc(var(--e-1) + 7px);
+  background: color-mix(in srgb, var(--highlight-color) 6%, transparent);
+}
+
+.linha-noteon[data-highlight='2']:hover {
+  background: color-mix(in srgb, var(--highlight-color) 11%, var(--tinta-2));
+}
+
+.linha-noteon[data-color='gold'] {
+  --highlight-color: var(--highlight-gold);
+}
+.linha-noteon[data-color='green'] {
+  --highlight-color: var(--highlight-green);
+}
+.linha-noteon[data-color='sky'] {
+  --highlight-color: var(--highlight-sky);
+}
+.linha-noteon[data-color='lilac'] {
+  --highlight-color: var(--highlight-lilac);
+}
+.linha-noteon[data-color='smoke'] {
+  --highlight-color: var(--highlight-smoke);
+}
+
+.highlight-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--e-2);
+  border: 1px solid color-mix(in srgb, var(--highlight-color) 45%, transparent);
+  border-radius: var(--r-pilula);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--highlight-color);
+  white-space: nowrap;
+}
+
+/* O super destaque preenche a pílula; o destaque fica só contornado. Mais uma
+   diferença que não é a cor. */
+.linha-noteon[data-highlight='2'] .highlight-badge {
+  background: color-mix(in srgb, var(--highlight-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--highlight-color) 70%, transparent);
+}
+
+.highlight-picker {
+  width: auto;
+  max-width: 156px;
+  padding: 5px var(--e-2);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  background: transparent;
+  border-color: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.highlight-picker:hover {
+  color: var(--giz-2);
+  border-color: var(--linha);
+}
+
+.highlight-picker option {
+  background: var(--tinta-2);
+  color: var(--giz);
+  font: 400 13px var(--font-corpo);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Configuração dos níveis, no modal do design system. */
+.highlight-tier + .highlight-tier {
+  margin-top: var(--e-6);
+  padding-top: var(--e-6);
+  border-top: 1px solid var(--linha-fraca);
+}
+
+.highlight-colors {
+  display: flex;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+  margin-top: var(--e-2);
+}
+
+/* Cada cor diz o nome dela em texto: escolher cor por cor é justamente o caso
+   em que quem não distingue as duas fica sem saber o que escolheu. */
+.highlight-color {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: 5px var(--e-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
+  background: transparent;
+  color: var(--fumaca);
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.highlight-color:hover {
+  color: var(--giz-2);
+  border-color: var(--linha-2);
+}
+
+.highlight-color[aria-checked='true'] {
+  color: var(--giz);
+  border-color: var(--highlight-color);
+  background: color-mix(in srgb, var(--highlight-color) 12%, transparent);
+}
+
+.highlight-color-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--highlight-color);
+  flex: none;
+}
+
+.highlight-color[data-color='gold'] {
+  --highlight-color: var(--highlight-gold);
+}
+.highlight-color[data-color='green'] {
+  --highlight-color: var(--highlight-green);
+}
+.highlight-color[data-color='sky'] {
+  --highlight-color: var(--highlight-sky);
+}
+.highlight-color[data-color='lilac'] {
+  --highlight-color: var(--highlight-lilac);
+}
+.highlight-color[data-color='smoke'] {
+  --highlight-color: var(--highlight-smoke);
+}

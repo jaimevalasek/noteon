@@ -40,7 +40,7 @@ mappings/
 researchs/
 squad-searches/
 
-# Clave — build, deps e dados locais do app
+# NoteOn — build, deps e dados locais do app
 node_modules/
 dist/
 server/dist/
@@ -48,3 +48,7 @@ data/
 test-results/
 playwright-report/
 .aioson/preview.json
+
+# Scratch de sessões de verificação (local-only)
+tmp-qa/
+.aioson/context/commit-prep.json

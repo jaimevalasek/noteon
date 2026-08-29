@@ -1,27 +1,21 @@
 import express from 'express';
 import type { Express, Router } from 'express';
 import { errorHandler, notFound } from './http/errors.js';
-import { attachmentRoutes } from './routes/attachments.js';
-import { blockRoutes } from './routes/blocks.js';
-import { platformRoutes } from './routes/platform.js';
-import { libraryRoutes } from './routes/library.js';
+import { highlightTierRoutes } from './routes/highlightTiers.js';
 import { mediaRoutes } from './routes/media.js';
-import { preferenceRoutes } from './routes/preferences.js';
-import { rundownRoutes } from './routes/rundowns.js';
-import { runRoutes } from './routes/runs.js';
+import { noteonRoutes } from './routes/noteons.js';
+import { platformRoutes } from './routes/platform.js';
+import { workspaceRoutes } from './routes/workspaces.js';
 
 const API_PREFIX = '/api';
 
 /** Única lista de routers montados: o catálogo é conferido contra ela. */
 const API_ROUTERS: Router[] = [
   platformRoutes,
-  rundownRoutes,
-  blockRoutes,
-  attachmentRoutes,
-  runRoutes,
-  mediaRoutes,
-  libraryRoutes,
-  preferenceRoutes
+  workspaceRoutes,
+  noteonRoutes,
+  highlightTierRoutes,
+  mediaRoutes
 ];
 
 export function createApp(): Express {

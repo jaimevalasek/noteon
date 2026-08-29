@@ -1,0 +1,129 @@
+/* A mídia dentro do modal do design system. Sem tomada de tela cheia e sem
+   filtro por cima do vídeo: o quadro é o conteúdo, não cenário. */
+
+.modal .quadro-midia {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: var(--tinta);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-controle);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--e-3);
+}
+
+.quadro-midia .midia-real {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
+}
+
+/* Mídia que não abre vira erro nomeando a linha — nunca um modal em branco. */
+.quadro-midia .erro-midia {
+  padding: var(--e-6);
+  text-align: center;
+  color: var(--giz-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* A saída para fora fica sempre visível em origem web: a recusa de exibir em
+   quadro não dispara evento nenhum no browser. */
+.modal .abrir-externo {
+  display: inline-block;
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  padding: var(--e-1) 0;
+}
+
+.modal .origem-midia {
+  margin-top: var(--e-2);
+  font-size: 11px;
+  color: var(--fumaca);
+  overflow-wrap: anywhere;
+}
+
+/* O quadro precisa de largura: o modal padrão é estreito demais para vídeo. */
+.modal:has(.quadro-midia) {
+  width: min(760px, 100%);
+}
+
+/* Mídia na linha da estrutura: primeiro o acesso, depois o campo de link. */
+.linha-midia-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  padding-left: var(--e-2);
+}
+
+.midia-controles {
+  display: flex;
+  gap: var(--e-2);
+  align-items: center;
+}
+
+/* O acesso vive no corpo da linha e não some com o grupo de controles: é ele
+   que diz ao autor que aquela linha tem vídeo (AC-noteon-22). Mesmo desenho do
+   controle de mostrar e esconder a descrição, e a ação nomeada em texto. */
+.abrir-midia {
+  padding: 2px var(--e-2);
+  border-radius: 4px;
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  opacity: 0.85;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.abrir-midia:hover {
+  opacity: 1;
+  background: var(--tinta-3);
+}
+
+/* Campo de link na linha da estrutura */
+.linha-midia {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.campo-midia {
+  flex: 1;
+  min-width: 220px;
+  font-size: 13px;
+  background: var(--tinta);
+  border-color: var(--linha-fraca);
+}
+
+.linha-midia .fechar-midia {
+  flex: none;
+  padding: 2px var(--e-2);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+}
+
+.linha-midia .erro-campo {
+  width: 100%;
+}
+
+.botao-midia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.botao-midia:hover {
+  color: var(--ouro);
+}

@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "slug": "check-mode",
+  "checked_at": "2026-08-28T06:35:16.466Z",
+  "strict": false,
+  "criteria_total": 4,
+  "executable_total": 4,
+  "passed": 4,
+  "failed": 0,
+  "skipped_no_verification": 0,
+  "todo_placeholders": [],
+  "placeholder_errors": [],
+  "static_total": 0,
+  "static_passed": 0,
+  "static_failed": 0,
+  "strict_errors": [],
+  "integrity": {
+    "ok": true,
+    "is_runtime_feature": false,
+    "runtime_signals": [],
+    "errors": [],
+    "warnings": []
+  },
+  "checks": [
+    {
+      "id": "RG-build",
+      "command": "pnpm build",
+      "exitCode": 0,
+      "durationMs": 6235,
+      "stdout": "\u001b[36mvite v7.3.6 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 73 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.27 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-8iU7hQuD.css  \u001b[39m\u001b[1m\u001b[2m 20.68 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  4.83 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/index-CjKUNu04.js   \u001b[39m\u001b[1m\u001b[2m240.24 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 75.12 kB\u001b[22m\n\u001b[32m✓ built in 1.07s\u001b[39m\n",
+      "stderr": "$ tsc --noEmit -p tsconfig.json && tsc -p server/tsconfig.json && vite build\n",
+      "timedOut": false,
+      "ok": true,
+      "signature": null
+    },
+    {
+      "id": "RG-migrate",
+      "command": "pnpm exec tsx scripts/migrate-check.mjs",
+      "exitCode": 0,
+      "durationMs": 963,
+      "stdout": "migrate-check OK — schema v4, tabelas: noteons, outline_nodes, highlight_tiers\n",
+      "stderr": "",
+      "timedOut": false,
+      "ok": true,
+      "signature": null
+    },
+    {
+      "id": "RG-boot",
+      "command": "node scripts/smoke-boot.mjs",
+      "exitCode": 0,
+      "durationMs": 2433,
+      "stdout": "smoke-boot OK — porta 52245, 14 rotas no catálogo, NoteOn persistido em C:\\Users\\jaime\\AppData\\Local\\Temp\\noteon-smoke-J6wdnO\\data\\noteon.db\n",
+      "stderr": "",
+      "timedOut": false,
+      "ok": true,
+      "signature": null
+    },
+    {
+      "id": "RG-smoke",
+      "command": "pnpm test:e2e",
+      "exitCode": 0,
+      "durationMs": 155844,
+      "stdout": "[WebServer] [backend] [WebServer] $ tsx watch server/src/main.ts\n[WebServer] [frontend] [WebServer] $ vite\n[WebServer] [frontend] [WebServer] \n[WebServer] [frontend]   VITE v7.3.6  ready in 468 ms\n[WebServer] [frontend] \n[WebServer] [frontend]   ➜  Local:   http://localhost:5199/\n[WebServer] [frontend]   ➜  Network: http://10.0.0.243:5199/\n[WebServer] [frontend]   ➜  Network: http://172.31.112.1:5199/\n[WebServer] [backend] [noteon] banco em C:\\dev\\playapps\\aioson-noteon\\test-results\\app-data\\data\\noteon.db (schema v4)\n[WebServer] [backend] [noteon] api do app noteon escutando em http://localhost:3399\n\nRunning 98 tests using 1 worker\n\n  ok  1 [chromium] › tests\\e2e\\check.spec.ts:52:1 › AC-check-01 — o NoteOn aberto mostra os dois modos e abre em Estrutura (1.5s)\n  ok  2 [chromium] › tests\\e2e\\check.spec.ts:67:1 › AC-check-02 — trocar de modo não recarrega e não altera a estrutura (1.3s)\n  ok  3 [chromium] › tests\\e2e\\check.spec.ts:96:1 › AC-check-03 — o NoteOn reabre no modo em que foi deixado (2.2s)\n  ok  4 [chromium] › tests\\e2e\\check.spec.ts:115:1 › AC-check-04 — o modo Check não mostra controle de estrutura nem campo editável (1.1s)\n  ok  5 [chromium] › tests\\e2e\\check.spec.ts:145:1 › AC-check-05 — a linha continua mostrando número, recuo, descrição e mídia (1.2s)\n  ok  6 [chromium] › tests\\e2e\\check.spec.ts:170:1 › AC-check-06 — NoteOn sem linha nenhuma aponta para o modo Estrutura (932ms)\n  ok  7 [chromium] › tests\\e2e\\check.spec.ts:184:1 › AC-check-07/23 — marcar e desmarcar grava sozinho e sobrevive a recarregar (1.7s)\n  ok  8 [chromium] › tests\\e2e\\check.spec.ts:221:1 › AC-check-28 — a linha em branco não mostra caixa; escrever o título a traz (2.0s)\n  ok  9 [chromium] › tests\\e2e\\check.spec.ts:244:1 › AC-check-20 — a caixa é alcançável e acionável pelo teclado, com nome que a nomeia (1.2s)\n  ok 10 [chromium] › tests\\e2e\\check.spec.ts:262:1 › AC-check-08 — falha de gravação devolve a caixa ao estado anterior e oferece reenviar (1.6s)\n  ok 11 [chromium] › tests\\e2e\\check.spec.ts:297:1 › AC-check-09 — acompanhar um curso não muda a posição dele no catálogo (1.8s)\n  ok 12 [chromium] › tests\\e2e\\check.spec.ts:314:1 › AC-check-26 — o esqueleto vem antes de qualquer decisão de modo (1.4s)\n  ok 13 [chromium] › tests\\e2e\\check.spec.ts:335:1 › AC-check-27 — a 900px os modos e as caixas continuam visíveis, sem rolagem lateral (1.2s)\n  ok 14 [chromium] › tests\\e2e\\check.spec.ts:355:1 › AC-check-22 — troca de modo e caixa não animam com prefers-reduced-motion (1.1s)\n  ok 15 [chromium] › tests\\e2e\\check.spec.ts:381:1 › \n\n[... 4621 bytes omitted (criteria:RG-smoke) ...]\n\napagar é ação nomeada, distinta de esconder, e passa pelo modal (2.5s)\n  ok 50 [chromium] › tests\\e2e\\note.spec.ts:128:1 › a revelação é indexada pela linha, não pela posição dela na lista (1.3s)\n  ok 51 [chromium] › tests\\e2e\\note.spec.ts:150:1 › AC-noteon-31 — a revelação não anima com prefers-reduced-motion (1.1s)\n  ok 52 [chromium] › tests\\e2e\\noteons.spec.ts:16:1 › AC-noteon-01 — sem nenhum NoteOn a tela convida a criar o primeiro (430ms)\n  ok 53 [chromium] › tests\\e2e\\noteons.spec.ts:28:1 › AC-noteon-01 — a lista traz os NoteOns do atualizado mais recente ao mais antigo (1.5s)\n  ok 54 [chromium] › tests\\e2e\\noteons.spec.ts:42:1 › AC-noteon-02 — nome vazio é recusado no próprio campo, com aria-invalid (881ms)\n  ok 55 [chromium] › tests\\e2e\\noteons.spec.ts:55:1 › AC-noteon-02 — nome acima de 120 caracteres é recusado antes de gravar (467ms)\n  ok 56 [chromium] › tests\\e2e\\noteons.spec.ts:68:1 › AC-noteon-04 — NoteOn sem capa mostra o lugar neutro, nunca imagem quebrada (1.0s)\n  ok 57 [chromium] › tests\\e2e\\noteons.spec.ts:77:1 › AC-noteon-04 — capa que falha ao carregar cai no mesmo lugar neutro (960ms)\n  ok 58 [chromium] › tests\\e2e\\noteons.spec.ts:85:1 › AC-noteon-02 — renomear grava o novo nome na lista (1.5s)\n  ok 59 [chromium] › tests\\e2e\\noteons.spec.ts:99:1 › AC-noteon-05 — excluir passa pelo modal, e Esc cancela sem excluir (1.2s)\n  ok 60 [chromium] › tests\\e2e\\noteons.spec.ts:115:1 › AC-noteon-05 — confirmar no modal apaga o NoteOn de verdade (1.6s)\n  ok 61 [chromium] › tests\\e2e\\noteons.spec.ts:127:1 › AC-noteon-05 — nenhum diálogo nativo do browser participa da exclusão (1.1s)\n  ok 62 [chromium] › tests\\e2e\\noteons.spec.ts:143:1 › AC-noteon-36 — abrir leva à estrutura, voltar traz a lista, recarregar reabre (1.4s)\n  ok 63 [chromium] › tests\\e2e\\noteons.spec.ts:166:1 › AC-noteon-36 — rota de NoteOn que não existe mostra aviso, não tela em branco (529ms)\n  ok 64 [chromium] › tests\\e2e\\noteons.spec.ts:177:1 › AC-noteon-35 — a lista mostra o esqueleto antes do conteúdo, sem salto de layout (1.7s)\n  ok 65 [chromium] › tests\\e2e\\outline.spec.ts:45:1 › AC-noteon-07 — NoteOn novo convida a escrever o primeiro Módulo (884ms)\n  ok 66 [chromium] › tests\\e2e\\outline.spec.ts:53:1 › AC-noteon-08 — a primeira linha nasce Módulo e a seguinte nasce irmã dela (1.1s)\n  ok 67 [chromium] › tests\\e2e\\outline.spec.ts:64:1 › AC-noteon-08 — a linha nova herda o nível da irmã anterior (1.4s)\n  ok 68 [chromium] › tests\\e2e\\outline.spec.ts:75:1 › o + da linha escreve logo abaixo dela, no mesmo nível, sem descer até o fim (2.3s)\n",
+      "stderr": "$ playwright test\n[WebServer] $ concurrently --names backend,frontend --prefix-colors blue,magenta \"pnpm:dev:server\" \"pnpm:dev:web\"\n",
+      "timedOut": false,
+      "ok": true,
+      "signature": null
+    }
+  ],
+  "static_checks": []
+}

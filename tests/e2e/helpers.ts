@@ -1,101 +1,85 @@
 import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import type { LineStyle } from '../../shared/types';
 
-/** Passos comuns às suítes: compor uma pauta real pela própria interface. */
+/** Passos comuns às suítes: montar um NoteOn real pela própria interface. */
 
-export async function createRundown(page: Page, title: string): Promise<void> {
-  await page.goto('/#/rundowns');
-  await page.getByTestId('acao-criar-pauta').click();
-  await page.getByLabel('Título da live').fill(title);
+/**
+ * Opacidade real do elemento na tela, multiplicando a dele pela de cada
+ * ancestral. `toBeVisible()` do Playwright passa com `opacity: 0` — ele mede
+ * caixa e `visibility`, não o que o olho enxerga —, então um controle escondido
+ * atrás de um pai transparente passaria despercebido num critério que promete
+ * que a tela "mostra" alguma coisa.
+ */
+export async function effectiveOpacity(target: Locator): Promise<number> {
+  return target.evaluate((element) => {
+    let opacity = 1;
+    let current: Element | null = element;
+    while (current) {
+      opacity *= Number.parseFloat(window.getComputedStyle(current).opacity || '1');
+      current = current.parentElement;
+    }
+    return opacity;
+  });
+}
+
+/** Tira o ponteiro de cima da lista: é assim que o autor lê a estrutura. */
+export async function movePointerAway(page: Page): Promise<void> {
+  await page.mouse.move(4, 4);
+  await page.waitForTimeout(250);
+}
+
+/** Volta ao catálogo e espera a lista pintar. */
+export async function goToCatalog(page: Page): Promise<void> {
+  await page.goto('/#/noteons');
+  await expect(page.getByTestId('noteons-lista')).toBeVisible();
+}
+
+/** Cria um NoteOn pelo formulário real e devolve o id da rota que ele abriu. */
+export async function createNoteOn(
+  page: Page,
+  title: string,
+  coverPath?: string
+): Promise<string> {
+  // Esperar a lista pintar antes de clicar: `goto` volta antes do primeiro
+  // render, e sem esta espera o clique corre contra o esqueleto de carregamento.
+  await goToCatalog(page);
+  await page.getByTestId('acao-criar-noteon').click();
+  await page.getByLabel('Nome do NoteOn').fill(title);
+  if (coverPath) await page.getByLabel('Capa (opcional)').fill(coverPath);
   await page.getByRole('button', { name: 'Criar', exact: true }).click();
-  await expect(page).toHaveURL(/#\/board\//);
+  await expect(page).toHaveURL(/#\/noteon\//);
+  return (page.url().split('#/noteon/')[1] ?? '').split('?')[0];
 }
 
-export interface BlockDraft {
-  /** Etiqueta de cor do bloco; `rescue` manda o bloco para a reserva. */
-  lane: string;
+export interface SeedLine {
   title: string;
-  duration?: number;
-  note?: string;
-  /** Pontos do bloco, na ordem. `depth` 0..2 semeia sub-pontos. */
-  beats?: { text: string; imagePath?: string; depth?: number }[];
-  attachment?: {
-    type: string;
-    label: string;
-    path?: string;
-    content?: string;
-    fullscreen?: boolean;
-  };
+  depth: number;
+  style?: LineStyle;
+  styleLocked?: boolean;
+  description?: string;
+  mediaUrl?: string;
 }
 
-export async function createBlock(page: Page, draft: BlockDraft): Promise<void> {
-  const rescue = draft.lane === 'rescue';
-  const opener = rescue
-    ? page.getByTestId('novo-bloco-rescue')
-    : (await page.getByTestId('novo-bloco').count())
-      ? page.getByTestId('novo-bloco')
-      : page.getByTestId('criar-primeiro-bloco');
-  await opener.click();
-
-  const drawer = page.getByTestId('gaveta-bloco');
-  await drawer.getByLabel('Título').fill(draft.title);
-  if (draft.duration) {
-    await drawer.getByLabel('Duração prevista (minutos)').fill(String(draft.duration));
-  }
-  if (draft.note) {
-    await drawer.getByLabel('Nota privada').fill(draft.note);
-  }
-  if (draft.lane !== 'topic') {
-    await drawer.getByLabel('Etiqueta').selectOption(draft.lane);
-  }
-  for (const [index, beat] of (draft.beats ?? []).entries()) {
-    await drawer.getByTestId('novo-ponto').click();
-    await drawer.getByLabel(`Texto do ponto ${index + 1}`).fill(beat.text);
-    // O ponto novo nasce irmão do último. Voltar ao nível 0 e avançar até o
-    // nível pedido deixa a semeadura independente de quem veio antes.
-    const outdent = drawer.getByTestId(`recuar-nivel-${index}`);
-    while (await outdent.isEnabled()) await outdent.click();
-    for (let step = 0; step < (beat.depth ?? 0); step += 1) {
-      await drawer.getByTestId(`avancar-nivel-${index}`).click();
+/**
+ * Semeia a estrutura pela mesma rota que a tela usa. Vale para os casos em que
+ * montar linha a linha pela interface só somaria tempo ao teste — o caminho de
+ * escrita continua sendo o de produção, e cada suíte que testa a montagem em si
+ * usa os botões da tela.
+ */
+export async function seedOutline(page: Page, noteonId: string, lines: SeedLine[]): Promise<void> {
+  const response = await page.request.put(`/api/noteons/${noteonId}/outline`, {
+    data: {
+      nodes: lines.map((line) => ({
+        id: '',
+        title: line.title,
+        depth: line.depth,
+        style: line.style ?? 'text',
+        styleLocked: line.styleLocked ?? false,
+        description: line.description ?? '',
+        mediaUrl: line.mediaUrl ?? ''
+      }))
     }
-    if (beat.imagePath) {
-      // A imagem do ponto é opt-in: o campo só existe depois do `+`.
-      await drawer.getByTestId(`alternar-imagem-${index}`).click();
-      await drawer
-        .getByLabel(`Imagem do ponto ${index + 1}`, { exact: true })
-        .fill(beat.imagePath);
-    }
-  }
-  if (draft.attachment) {
-    await drawer.getByRole('button', { name: '+ anexo' }).click();
-    await drawer.getByLabel('Tipo do anexo 1').selectOption(draft.attachment.type);
-    await drawer.getByLabel('Rótulo do anexo 1').fill(draft.attachment.label);
-    if (draft.attachment.content !== undefined) {
-      await drawer.getByLabel('Texto do anexo 1').fill(draft.attachment.content);
-    } else {
-      await drawer.getByLabel('Caminho do anexo 1').fill(draft.attachment.path ?? '');
-    }
-    const fullscreen = drawer.getByLabel('Toma a tela capturada ao abrir');
-    if ((await fullscreen.count()) && draft.attachment.fullscreen !== undefined) {
-      await fullscreen.setChecked(draft.attachment.fullscreen);
-    }
-  }
-
-  await drawer.getByTestId('salvar-bloco').click();
-  await expect(drawer).toBeHidden();
-  await expect(page.locator('.cartao', { hasText: draft.title })).toBeVisible();
-}
-
-/** Entra no ar pelo gate real e devolve a URL do Palco. */
-export async function goLive(page: Page, { expectProblems = false } = {}): Promise<void> {
-  await page.getByTestId('acao-entrar-no-ar').click();
-  const modal = page.getByTestId('modal');
-  await expect(modal).toBeVisible();
-  if (expectProblems) {
-    await expect(page.getByTestId('checagem-pre-live')).toBeVisible();
-    await modal.getByRole('button', { name: 'Entrar mesmo assim' }).click();
-  } else {
-    await modal.getByRole('button', { name: 'Entrar no ar', exact: true }).click();
-  }
-  await expect(page.getByTestId('palco')).toBeVisible();
+  });
+  expect(response.status(), await response.text()).toBe(200);
 }

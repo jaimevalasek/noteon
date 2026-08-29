@@ -76,7 +76,7 @@ export function openDatabase(file: string): Database {
 
 let shared: Database | null = null;
 
-/** Banco do app, em `AIOSON_APP_DIR/data/clave.db`. Aberto uma vez por processo. */
+/** Banco do app, em `AIOSON_APP_DIR/data/noteon.db`. Aberto uma vez por processo. */
 export function db(): Database {
   if (!shared) {
     ensureDataDirs();

@@ -1,0 +1,71 @@
+/* Os cinco estilos da linha. A distinção não pode depender só do peso da fonte
+   (AC-noteon-18): cada um muda tamanho, altura de linha e cor além do peso.
+
+   Os pesos seguem os quatro papéis fixos do sistema (learnings/gotchas/
+   peso-tipografico-vira-textura.md): 400 corpo, 500 estrutura, 600 hierarquia.
+   Negrito aqui é escolha de conteúdo do autor, nunca textura padrão. */
+
+.titulo-linha.estilo-h1 {
+  font: 600 27px/1.2 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--giz);
+}
+
+.titulo-linha.estilo-h2 {
+  font: 600 21px/1.28 var(--font-display);
+  letter-spacing: -0.018em;
+  color: var(--giz);
+}
+
+.titulo-linha.estilo-h3 {
+  font: 500 17px/1.4 var(--font-display);
+  letter-spacing: -0.008em;
+  color: var(--giz-2);
+}
+
+.titulo-linha.estilo-text {
+  font: 400 15px/1.62 var(--font-corpo);
+  letter-spacing: 0;
+  color: var(--giz-2);
+}
+
+.titulo-linha.estilo-bold {
+  font: 600 15px/1.62 var(--font-corpo);
+  letter-spacing: 0;
+  color: var(--giz);
+}
+
+/* O seletor mora no grupo de controles da linha, e não abaixo do título: ali ele
+   reservaria altura em cada uma das 300 linhas e cortaria a leitura da estrutura.
+   No grupo ele ocupa espaço horizontal já existente e some junto com os botões
+   irmãos, sem mexer na altura da linha em nenhum estado. */
+.seletor-estilo {
+  width: auto;
+  max-width: 108px;
+  align-self: center;
+  margin-right: var(--e-2);
+  padding: 3px var(--e-2);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  background: transparent;
+  border-color: transparent;
+  /* Aparecer e sumir é responsabilidade do grupo de controles inteiro, em
+     outline.css: o título já está desenhado no estilo dele, então repetir o
+     nome em cada linha seria ruído em cima da leitura da estrutura. */
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.seletor-estilo:hover {
+  color: var(--giz-2);
+  border-color: var(--linha);
+}
+
+.seletor-estilo option {
+  background: var(--tinta-2);
+  color: var(--giz);
+  font: 400 13px var(--font-corpo);
+  letter-spacing: 0;
+  text-transform: none;
+}
