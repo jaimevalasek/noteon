@@ -11,6 +11,7 @@ import {
   normalizeDepths,
   outlineNumbers,
   previousSiblingStart,
+  reconcileStructure,
   removeSubtree,
   shiftDepth,
   subtreeEnd
@@ -296,5 +297,67 @@ describe('AC-noteon-38 — linha vazia é diferente de linha com conteúdo', () 
     const withLink = tree('0:');
     withLink[0] = { ...withLink[0], mediaUrl: 'https://youtu.be/abc' };
     expect(isEmptyLine(withLink, 0)).toBe(false);
+  });
+});
+
+describe('reconcileStructure', () => {
+  const shape = (nodes: OutlineNode[]) => nodes.map((node) => `${node.depth}:${node.title}`);
+  const ids = (nodes: OutlineNode[]) => new Set(nodes.map((node) => node.id));
+  /** A lista vista, e a mesma lista depois que o servidor criou `X` nela. */
+  const withCreated = (nodes: OutlineNode[], at: number, depth = 0) => [
+    ...nodes.slice(0, at),
+    { ...nodes[0], id: 'created', title: 'X', depth },
+    ...nodes.slice(at)
+  ];
+
+  it('keeps the order the author saw and the newest content of each line', () => {
+    const seen = tree('0:A', '0:B');
+    const latest = seen.map((node) => ({ ...node, title: `${node.title} nova` }));
+    expect(shape(reconcileStructure(moveNode(seen, 0, 1), ids(seen), latest))).toEqual([
+      '0:B nova',
+      '0:A nova'
+    ]);
+  });
+
+  it('keeps an unseen line below the one it was created under', () => {
+    const seen = tree('0:A', '0:B', '0:C');
+    const latest = withCreated(seen, 1);
+    const moved = reconcileStructure(moveNode(seen, 0, 1), ids(seen), latest);
+    expect(shape(moved)).toEqual(['0:B', '0:A', '0:X', '0:C']);
+    // Repetir sobre o próprio resultado não muda nada: é o que a fila faz.
+    expect(shape(reconcileStructure(moveNode(seen, 0, 1), ids(seen), moved))).toEqual(shape(moved));
+  });
+
+  it('does not let an unseen line adopt the children of its neighbour', () => {
+    const seen = tree('0:A', '0:B', '0:C');
+    const indented = shiftDepth(seen, 1, 1);
+    expect(shape(reconcileStructure(indented, ids(seen), withCreated(seen, 1)))).toEqual([
+      '0:A',
+      '1:B',
+      '0:X',
+      '0:C'
+    ]);
+  });
+
+  it('keeps the last line last, in the list and inside its parent', () => {
+    const flat = tree('0:A', '0:B');
+    expect(
+      shape(reconcileStructure(moveNode(flat, 0, 1), ids(flat), withCreated(flat, 2)))
+    ).toEqual(['0:B', '0:A', '0:X']);
+
+    const nested = tree('0:M', '1:a', '1:b', '0:N');
+    expect(
+      shape(reconcileStructure(moveNode(nested, 1, 1), ids(nested), withCreated(nested, 3, 1)))
+    ).toEqual(['0:M', '1:b', '1:a', '1:X', '0:N']);
+  });
+
+  it('removes what the author removed, and an unseen line only along with its parent', () => {
+    const seen = tree('0:M', '1:a', '0:N');
+    const removed = removeSubtree(seen, 0);
+    expect(shape(reconcileStructure(removed, ids(seen), withCreated(seen, 2, 1)))).toEqual(['0:N']);
+    expect(shape(reconcileStructure(removed, ids(seen), withCreated(seen, 2)))).toEqual([
+      '0:X',
+      '0:N'
+    ]);
   });
 });

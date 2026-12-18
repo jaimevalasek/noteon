@@ -253,6 +253,15 @@ export const COPY = {
     },
     saving: 'gravando…',
     saved: 'gravado',
+    notSaved: 'não gravado',
+    saveStructureAction: 'gravar a estrutura',
+    /** Nomeia a linha: o aviso fica na tela, e o autor pode já estar longe dela. */
+    saveLinesAction: (titles: string[]) => {
+      if (titles.length !== 1) return `gravar ${titles.length} linhas`;
+      const title = titles[0].trim();
+      if (!title) return 'gravar uma linha sem título';
+      return `gravar a linha “${title.length > 60 ? `${title.slice(0, 60)}…` : title}”`;
+    },
     limitReached: (max: number) =>
       `Este NoteOn chegou às ${max} linhas. Quebre o curso em dois NoteOns.`
   },

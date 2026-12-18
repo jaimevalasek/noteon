@@ -476,3 +476,290 @@ test('AC-noteon-37 — NoteOn de 300 linhas rola e aceita edição sem congelar'
     'Módulo 150 editado no meio da lista'
   );
 });
+
+/** Segura a resposta de toda escrita, como num clique atrás do outro. */
+async function delayWrites(page: Page) {
+  await page.route('**/api/noteons/**', async (route) => {
+    if (route.request().method() === 'GET') return route.continue();
+    const response = await route.fetch();
+    await page.waitForTimeout(500);
+    await route.fulfill({ response });
+  });
+}
+
+/** Anota cada estrutura que a tela mostra, como `título:nível`, sem repetir. */
+async function recordStructure(page: Page) {
+  await page.getByTestId('noteon-estrutura').evaluate((outline) => {
+    const seen: string[] = [];
+    (window as unknown as { seenStructures: string[] }).seenStructures = seen;
+    new MutationObserver(() => {
+      const shown = [...outline.querySelectorAll('.linha-estrutura')]
+        .map((line) => {
+          const title = line.querySelector<HTMLInputElement>('.titulo-linha')?.value;
+          return `${title}:${line.getAttribute('data-level')}`;
+        })
+        .join(' ');
+      if (seen.at(-1) !== shown) seen.push(shown);
+    }).observe(outline, { subtree: true, childList: true, attributeFilter: ['data-level'] });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { seenStructures: string[] }).seenStructures);
+}
+
+test('lines moved in quick succession never jump back, and no move is lost', async ({ page }) => {
+  const id = await createNoteOn(page, 'Estrutura: mover rápido');
+  await seedOutline(
+    page,
+    id,
+    ['A', 'B', 'C', 'D'].map((title) => ({ title, depth: 0 }))
+  );
+  await page.reload();
+  await expect(page.getByTestId('linha-4')).toBeVisible();
+  await delayWrites(page);
+
+  // O título digitado logo antes do primeiro movimento vai junto com ele.
+  await page.getByTestId('linha-1').locator('.titulo-linha').fill('A1');
+  const seenStructures = await recordStructure(page);
+  const firstResponse = page.waitForResponse('**/api/noteons/*/outline');
+  await page.getByTestId('descer-1').click();
+  await page.getByTestId('descer-2').click();
+  // O terceiro clique cai entre a resposta do primeiro movimento e a do segundo.
+  await firstResponse;
+  await page.getByTestId('descer-3').click();
+  await waitSaved(page);
+
+  expect(await seenStructures()).toEqual([
+    'B:0 A1:0 C:0 D:0',
+    'B:0 C:0 A1:0 D:0',
+    'B:0 C:0 D:0 A1:0'
+  ]);
+  await page.reload();
+  await expect(page.locator('.titulo-linha')).toHaveCount(4);
+  expect(
+    await page
+      .locator('.titulo-linha')
+      .evaluateAll((titles) => titles.map((title) => (title as HTMLInputElement).value))
+  ).toEqual(['B', 'C', 'D', 'A1']);
+});
+
+test('a line removed while an earlier change is in flight does not come back', async ({ page }) => {
+  const id = await createNoteOn(page, 'Estrutura: remover rápido');
+  await seedOutline(page, id, [
+    { title: 'A', depth: 0 },
+    { title: 'B', depth: 0 },
+    { title: '', depth: 0 }
+  ]);
+  await page.reload();
+  await expect(page.getByTestId('linha-3')).toBeVisible();
+  await delayWrites(page);
+
+  const seenStructures = await recordStructure(page);
+  await page.getByTestId('avancar-2').click();
+  await page.getByTestId('remover-3').click();
+  await waitSaved(page);
+
+  expect(await seenStructures()).toEqual(['A:0 B:1 :0', 'A:0 B:1']);
+  await page.reload();
+  await expect(page.locator('.titulo-linha')).toHaveCount(2);
+});
+
+/** Abre um NoteOn com estas linhas, todas no nível 0, e atrasa as escritas. */
+async function openDelayed(page: Page, name: string, titles: string[]) {
+  const id = await createNoteOn(page, name);
+  await seedOutline(
+    page,
+    id,
+    titles.map((title) => ({ title, depth: 0 }))
+  );
+  await page.reload();
+  await expect(page.getByTestId(`linha-${titles.length}`)).toBeVisible();
+  await delayWrites(page);
+  return id;
+}
+
+test('text still being saved survives a move of its own line', async ({ page }) => {
+  await openDelayed(page, 'Estrutura: digitar e mover', ['A', 'B']);
+
+  const textSent = page.waitForRequest((request) => request.method() === 'PATCH');
+  await page.getByTestId('linha-1').locator('.titulo-linha').fill('Título novo');
+  await textSent;
+  await page.getByTestId('descer-1').click();
+  await waitSaved(page);
+
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:B', '0:Título novo']);
+});
+
+test('a line being created survives a move, and takes the cursor with it', async ({ page }) => {
+  await openDelayed(page, 'Estrutura: criar e mover', ['A', 'B']);
+
+  await page.getByTestId('adicionar-abaixo-1').click();
+  await page.getByTestId('descer-1').click();
+  await expect(page.locator('.linha-estrutura')).toHaveCount(3);
+  // O cursor cai na linha criada, onde quer que o movimento a tenha deixado.
+  await page.keyboard.type('Nova');
+  await waitSaved(page);
+
+  await page.reload();
+  // O movimento vale como foi visto, e a linha continua abaixo da que a criou.
+  expect(await shape(page)).toEqual(['0:B', '0:A', '0:Nova']);
+});
+
+test('two lines created in quick succession both exist', async ({ page }) => {
+  await openDelayed(page, 'Estrutura: criar duas', ['A', 'B']);
+
+  await page.getByTestId('adicionar-abaixo-1').click();
+  await page.getByTestId('adicionar-abaixo-2').click();
+  await waitSaved(page);
+
+  expect(await shape(page)).toEqual(['0:A', '0:', '0:B', '0:']);
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:A', '0:', '0:B', '0:']);
+});
+
+test('text that failed to save goes along with the next structural write', async ({ page }) => {
+  await openDelayed(page, 'Estrutura: falha e movimento', ['A', 'B']);
+  await page.route('**/api/noteons/*/nodes/*', (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 500, code: 'internal_error', message: 'disco cheio', fields: [] })
+    })
+  );
+
+  await page.getByTestId('linha-1').locator('.titulo-linha').fill('Não gravou');
+  await expect(page.getByTestId('faixa-erro')).toContainText('gravar a linha “Não gravou”');
+  await page.getByTestId('descer-1').click();
+  await waitSaved(page);
+
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:B', '0:Não gravou']);
+});
+
+test('leaving right after typing saves the text and never paints the next NoteOn', async ({
+  page
+}) => {
+  const other = await createNoteOn(page, 'Estrutura: o próximo');
+  await seedOutline(page, other, [{ title: 'Do outro', depth: 0 }]);
+  const id = await openDelayed(page, 'Estrutura: sair digitando', ['A']);
+
+  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  await page.getByTestId('linha-1').locator('.titulo-linha').fill('Última tecla');
+  await page.evaluate((next) => (window.location.hash = `#/noteon/${next}`), other);
+  await expect(page.getByTestId('linha-1').locator('.titulo-linha')).toHaveValue('Do outro');
+  // A resposta do NoteOn anterior chega com o seguinte já aberto.
+  await saved;
+  await page.waitForTimeout(300);
+  expect(await shape(page)).toEqual(['0:Do outro']);
+
+  await page.goto(`/#/noteon/${id}`);
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:Última tecla']);
+});
+
+/** Faz as escritas que casam com `pattern` falharem enquanto `failing.on`. */
+async function failWrites(page: Page, pattern: string) {
+  const failing = { on: true };
+  await page.route(pattern, async (route) => {
+    if (!failing.on || route.request().method() === 'GET') return route.fallback();
+    await route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 500, code: 'internal_error', message: 'disco cheio', fields: [] })
+    });
+  });
+  return failing;
+}
+
+test('the warning stays until every text that failed is saved', async ({ page }) => {
+  const id = await createNoteOn(page, 'Aviso: texto não gravado');
+  await seedOutline(
+    page,
+    id,
+    ['A', 'B', 'C'].map((title) => ({ title, depth: 0 }))
+  );
+  await page.reload();
+  const title = (line: number) => page.getByTestId(`linha-${line}`).locator('.titulo-linha');
+  const banner = page.getByTestId('faixa-erro');
+  const failing = await failWrites(page, '**/api/noteons/*/nodes/*');
+
+  // O aviso nomeia a linha: o autor pode já estar longe dela.
+  await title(1).fill('Primeira');
+  await expect(banner).toContainText('gravar a linha “Primeira”');
+  await expect(page.getByTestId('estado-gravacao')).toHaveText('não gravado');
+  await title(2).fill('Segunda');
+  await expect(banner).toContainText('gravar 2 linhas');
+
+  // Outra gravação dá certo, e o aviso continua: aquelas duas seguem sem gravar.
+  failing.on = false;
+  const otherSaved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  await title(3).fill('Terceira');
+  await otherSaved;
+  await expect(page.getByTestId('estado-gravacao')).toHaveText('não gravado');
+  await expect(banner).toContainText('gravar 2 linhas');
+
+  await banner.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(banner).toBeHidden();
+  await waitSaved(page);
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:Primeira', '0:Segunda', '0:Terceira']);
+});
+
+test('retrying sends the text on the screen, never the older one that failed', async ({ page }) => {
+  const id = await createNoteOn(page, 'Aviso: reenviar o texto novo');
+  await seedOutline(page, id, [{ title: 'A', depth: 0 }]);
+  await page.reload();
+  const title = page.getByTestId('linha-1').locator('.titulo-linha');
+  const banner = page.getByTestId('faixa-erro');
+  const failing = await failWrites(page, '**/api/noteons/*/nodes/*');
+
+  await title.fill('Versão velha');
+  await expect(banner).toBeVisible();
+  failing.on = false;
+  await title.fill('Versão nova');
+  await banner.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(banner).toBeHidden();
+  await waitSaved(page);
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:Versão nova']);
+
+  // Escrever de novo na linha que falhou também resolve, sem tocar no aviso.
+  failing.on = true;
+  await title.fill('Falhou outra vez');
+  await expect(banner).toBeVisible();
+  failing.on = false;
+  await title.fill('Gravou sozinha');
+  await expect(banner).toBeHidden();
+  await waitSaved(page);
+});
+
+test('a move that failed keeps its place and its warning while other writes succeed', async ({
+  page
+}) => {
+  const id = await createNoteOn(page, 'Aviso: movimento não gravado');
+  await seedOutline(
+    page,
+    id,
+    ['A', 'B'].map((title) => ({ title, depth: 0 }))
+  );
+  await page.reload();
+  await expect(page.getByTestId('linha-2')).toBeVisible();
+  const banner = page.getByTestId('faixa-erro');
+  const failing = await failWrites(page, '**/api/noteons/*/outline');
+
+  await page.getByTestId('descer-1').click();
+  await expect(banner).toContainText('gravar a estrutura');
+  const textSaved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  await page.getByTestId('linha-1').locator('.titulo-linha').fill('B2');
+  await textSaved;
+  await expect(page.getByTestId('estado-gravacao')).toHaveText('não gravado');
+  expect(await shape(page)).toEqual(['0:B2', '0:A']);
+  await expect(banner).toContainText('gravar a estrutura');
+
+  failing.on = false;
+  await banner.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(banner).toBeHidden();
+  await waitSaved(page);
+  await page.reload();
+  expect(await shape(page)).toEqual(['0:B2', '0:A']);
+});

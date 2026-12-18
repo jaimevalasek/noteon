@@ -686,3 +686,88 @@ test('AC-check-21 — marcar o Módulo que carrega 300 linhas reflete na tela ab
   await expect(page.getByTestId('progresso-check')).toHaveText('299 de 299 marcadas');
   await waitSaved(page);
 });
+
+/**
+ * Segura a resposta de cada escrita, para as seguintes entrarem na fila antes de
+ * ela voltar. É a ordem que o autor produz clicando rápido.
+ */
+async function delayWrites(page: Page, failing: (url: string) => boolean = () => false) {
+  await page.route('**/api/noteons/**', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue();
+    if (failing(route.request().url())) {
+      await page.waitForTimeout(400);
+      return route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 500, code: 'internal_error', message: 'disco cheio', fields: [] })
+      });
+    }
+    const response = await route.fetch();
+    await page.waitForTimeout(400);
+    return route.fulfill({ response });
+  });
+}
+
+/** Anota cada estado que as caixas mostram, inclusive o que dura um quadro só. */
+async function recordBoxes(page: Page) {
+  await page.getByTestId('lista-check').evaluate((list) => {
+    const seen: string[] = [];
+    (window as unknown as { seenBoxes: string[] }).seenBoxes = seen;
+    new MutationObserver((changes) => {
+      for (const { target } of changes) {
+        const box = target as Element;
+        seen.push(`${box.getAttribute('data-testid')}=${box.getAttribute('aria-checked')}`);
+      }
+    }).observe(list, { subtree: true, attributeFilter: ['aria-checked'] });
+  });
+  return () => page.evaluate(() => (window as unknown as { seenBoxes: string[] }).seenBoxes);
+}
+
+test('a box marked while earlier writes are in flight never flickers', async ({ page }) => {
+  await openCourse(page, 'Check: sem piscar');
+  await delayWrites(page);
+
+  // A troca de modo e a primeira marcação ainda estão voltando nos cliques.
+  await enterCheck(page);
+  const seenBoxes = await recordBoxes(page);
+  await page.getByTestId('check-caixa-3').click();
+  await page.getByTestId('check-caixa-5').click();
+  await waitSaved(page);
+
+  // Cada caixa muda uma vez só: as mães passam a parcial e ficam.
+  expect((await seenBoxes()).sort()).toEqual([
+    'check-caixa-1=mixed',
+    'check-caixa-2=mixed',
+    'check-caixa-3=true',
+    'check-caixa-5=true'
+  ]);
+
+  await page.reload();
+  expect(await shape(page)).toEqual([
+    '0:Fundamentos',
+    '1:O que é',
+    '2:Definição*',
+    '2:Exemplo',
+    '1:Instalação*'
+  ]);
+});
+
+test('a failed write does not undo a later mark over the same line', async ({ page }) => {
+  await openCourse(page, 'Check: falha no meio da fila');
+  await enterCheck(page);
+  await waitSaved(page);
+
+  let writes = 0;
+  await delayWrites(page, () => (writes += 1) === 1);
+  const seenBoxes = await recordBoxes(page);
+  // A folha falha; o Módulo, que a contém, já foi marcado logo depois.
+  await page.getByTestId('check-caixa-3').click();
+  await page.getByTestId('check-caixa-1').click();
+  await waitSaved(page);
+
+  expect((await seenBoxes()).filter((change) => change.startsWith('check-caixa-3'))).toEqual([
+    'check-caixa-3=true'
+  ]);
+  await page.reload();
+  expect((await shape(page)).every((line) => line.endsWith('*'))).toBe(true);
+});

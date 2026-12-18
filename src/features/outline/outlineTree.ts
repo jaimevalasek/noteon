@@ -114,6 +114,52 @@ export function insertAfterSubtree(
 }
 
 /**
+ * A estrutura que o autor montou, `next`, com o que chegou depois que ele a viu.
+ *
+ * A ordem e os níveis são os de `next`; o conteúdo de cada linha é o de `latest`,
+ * que pode ser mais novo. Linha de `latest` fora de `seen` foi criada enquanto o
+ * autor mexia nas outras: ela não estava na tela para ser removida, então entra
+ * no lugar que ocupa em relação às vizinhas. Só sai junto se a mãe saiu.
+ */
+export function reconcileStructure(
+  next: OutlineNode[],
+  seen: ReadonlySet<string>,
+  latest: OutlineNode[]
+): OutlineNode[] {
+  const latestById = new Map(latest.map((node) => [node.id, node]));
+  const result = next.map((node) => {
+    const current = latestById.get(node.id);
+    if (!current) return node;
+    return current.depth === node.depth ? current : { ...current, depth: node.depth };
+  });
+  const placeOf = (target: OutlineNode) => result.findIndex((node) => node.id === target.id);
+
+  latest.forEach((node, index) => {
+    if (seen.has(node.id)) return;
+    const before = latest.slice(0, index);
+    const parent = before.findLast((candidate) => candidate.depth < node.depth);
+    if (parent && placeOf(parent) < 0) return;
+
+    const following = latest
+      .slice(index + 1)
+      .find((candidate) => seen.has(candidate.id) && candidate.depth <= node.depth);
+    let position: number;
+    if (following?.depth === node.depth) {
+      // Entre duas irmãs: logo depois da de cima, com os filhos que ela tiver.
+      const previous = before.findLast((candidate) => placeOf(candidate) >= 0);
+      position = previous ? placeOf(previous) + 1 : 0;
+      while (position < result.length && result[position].depth > node.depth) position += 1;
+    } else {
+      // A última continua a última, mesmo que as irmãs tenham trocado de lugar.
+      position = parent ? subtreeEnd(result, placeOf(parent)) : result.length;
+    }
+    result.splice(position, 0, node);
+  });
+
+  return normalizeDepths(result);
+}
+
+/**
  * Só dá para avançar até virar filha da linha de cima, e só até o teto de
  * níveis — contando a filha mais funda, que desce junto.
  */

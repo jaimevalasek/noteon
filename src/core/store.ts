@@ -82,8 +82,6 @@ interface OpenNoteOnState {
   refresh(): Promise<void>;
   /** Aplica uma resposta de escrita que já devolveu NoteOn e linhas. */
   applyOutline(payload: NoteOnPayload): void;
-  /** Troca a lista de linhas localmente, sem tocar no NoteOn. */
-  setNodes(nodes: OutlineNode[]): void;
   /** Adota a lista de vocabulários que a área de gerenciamento acabou de gravar. */
   setSchemes(schemes: LevelSchemeSummary[]): void;
   clear(): void;
@@ -140,10 +138,6 @@ export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
       status: 'ready',
       error: null
     }));
-  },
-
-  setNodes(nodes) {
-    set({ nodes });
   },
 
   setSchemes(schemes) {

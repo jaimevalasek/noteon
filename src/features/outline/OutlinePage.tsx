@@ -63,8 +63,9 @@ const MODE_LABELS: Record<ViewMode, { label: string; title: string }> = {
   check: { label: COPY.check.checkMode, title: COPY.check.checkModeTitle }
 };
 
-/** Põe o cursor no título da linha recém-criada, contada de 1. */
-function focusLine(line: number): void {
+/** Põe o cursor no título da linha recém-criada, onde quer que ela esteja. */
+function focusLine(nodeId: string | null): void {
+  const line = useOpenNoteOn.getState().nodes.findIndex((node) => node.id === nodeId) + 1;
   document
     .querySelector<HTMLInputElement>(`[data-testid="linha-${line}"] input.titulo-linha`)
     ?.focus();
@@ -164,8 +165,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
         afterIndex === null
           ? [...list, newLine(0)]
           : insertAfterSubtree(list, afterIndex, newLine(list[afterIndex].depth));
-      await applyStructure(next);
-      focusLine(next.findIndex((node) => !node.id) + 1);
+      focusLine(await applyStructure(next));
     };
 
     return {
@@ -247,8 +247,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
   );
 
   const addFirstLine = useCallback(async () => {
-    await applyStructure([newLine(0)]);
-    focusLine(1);
+    focusLine(await applyStructure([newLine(0)]));
   }, [applyStructure]);
 
   /**
@@ -380,7 +379,12 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
           </span>
         ) : null}
         <span className="marca-gravacao" data-testid="estado-gravacao" aria-live="polite">
-          {saving ? COPY.outline.saving : COPY.outline.saved}
+          {/* Com algo sem gravar, dizer "gravado" ao lado do aviso o desmentiria. */}
+          {saving
+            ? COPY.outline.saving
+            : writeError
+              ? COPY.outline.notSaved
+              : COPY.outline.saved}
         </span>
       </div>
 
