@@ -88,7 +88,7 @@ test('a descrição revelada abre para edição no duplo clique e fecha ao clica
   // Duplo clique troca o card pelo campo, já com o cursor dentro e o texto lá.
   await card.dblclick();
   const field = page.locator('.campo-descricao');
-  await expect(field).toHaveValue('Texto que se lê antes de editar');
+  await expect(field).toHaveText('Texto que se lê antes de editar');
   await expect(field).toBeFocused();
   await expect(card).toHaveCount(0);
 
@@ -237,4 +237,171 @@ test('AC-noteon-31 — a revelação não anima com prefers-reduced-motion', asy
   expect(Number.parseFloat(motion.animation)).toBeLessThanOrEqual(0.001);
 
   await context.close();
+});
+
+/** O texto gravado da linha, lido pela mesma rota que a tela usa. */
+async function savedDescription(page: Page, noteonId: string): Promise<string> {
+  const response = await page.request.get(`/api/noteons/${noteonId}`);
+  return (await response.json()).nodes[0].description;
+}
+
+test('the field formats Markdown while the author types and saves the plain source', async ({
+  page
+}) => {
+  const id = await createNoteOn(page, 'Markdown: formata ao digitar');
+  await seedOutline(page, id, [{ title: 'Fundamentos', depth: 0 }]);
+  await page.reload();
+  await page.getByTestId('pedir-descricao-1').click();
+  const field = page.locator('.campo-descricao');
+
+  // O título é reconhecido na primeira letra, com o cursor ainda na linha.
+  await page.keyboard.type('## O');
+  await expect(field.locator('.md-heading-2')).toBeVisible();
+  await expect(field.locator('.md-sign')).toHaveText('## ');
+  await page.keyboard.type(' que muda');
+  await page.keyboard.press('Enter');
+  // Saindo da linha, o sinal some e o título fica.
+  await expect(field.locator('.md-heading-2')).toHaveText('O que muda');
+
+  // O negrito vale ao fechar os asteriscos, e eles somem no passo seguinte.
+  await page.keyboard.type('Texto **forte**');
+  await expect(field.locator('.md-strong')).toHaveText('**forte**');
+  await page.keyboard.type(' aqui');
+  await expect(field.locator('.md-strong')).toHaveText('forte');
+  // Voltar para dentro do trecho devolve os sinais, para dar para desfazê-lo.
+  for (let step = 0; step < 6; step += 1) await page.keyboard.press('ArrowLeft');
+  await expect(field.locator('.md-strong')).toContainText('**');
+  await page.keyboard.press('End');
+
+  // A lista vira lista no espaço, e o Enter a continua.
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('- ');
+  await expect(field.locator('.md-bullet')).toHaveCount(1);
+  await page.keyboard.type('um');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('dois');
+  await expect(field.locator('.md-bullet')).toHaveCount(2);
+
+  // O que se grava é o Markdown escrito, sem conversão nenhuma.
+  await waitSaved(page);
+  expect(await savedDescription(page, id)).toBe(
+    '## O que muda\nTexto **forte** aqui\n\n- um\n- dois'
+  );
+
+  // E o card lê o mesmo formato, depois do Esc.
+  await page.keyboard.press('Escape');
+  const card = page.getByTestId('cartao-descricao-1');
+  await expect(card.getByRole('heading', { name: 'O que muda' })).toBeVisible();
+  await expect(card.locator('strong')).toHaveText('forte');
+  await expect(card.getByRole('listitem')).toHaveText(['um', 'dois']);
+});
+
+test('the card and the Check mode read the same formatted description', async ({ page }) => {
+  const id = await createNoteOn(page, 'Markdown: leitura');
+  const description = [
+    'Primeira linha',
+    'segunda linha',
+    '---',
+    '1. [guia](https://example.com/guia)',
+    '2. [perigo](javascript:alert(1))',
+    '3. ![capa](https://example.com/capa.png)',
+    '',
+    '> citado',
+    '',
+    '- [x] feito',
+    '- [ ] por fazer',
+    '',
+    '| a | b | c |',
+    '|---|---|--:|',
+    '| 1 |   | 3 |',
+    '',
+    '```',
+    'const x = 1;',
+    '```',
+    '',
+    '<img src=x onerror=alert(1)> e [colchetes]'
+  ].join('\n');
+  await seedOutline(page, id, [{ title: 'Fundamentos', depth: 0, description }]);
+  await page.reload();
+  await page.getByTestId('alternar-descricao-1').click();
+
+  const expectFormatted = async (reader: ReturnType<Page['locator']>) => {
+    // A quebra simples continua quebra, e `---` é divisória, nunca título.
+    await expect(reader).toBeVisible();
+    expect(await reader.locator('p').first().innerText()).toBe('Primeira linha\nsegunda linha');
+    await expect(reader.locator('hr')).toHaveCount(1);
+    await expect(reader.getByRole('heading')).toHaveCount(0);
+    // Só endereço de web vira link; o resto segue como foi escrito.
+    await expect(reader.getByRole('link')).toHaveText(['guia', 'capa']);
+    await expect(reader.getByRole('link', { name: 'guia' })).toHaveAttribute(
+      'href',
+      'https://example.com/guia'
+    );
+    await expect(reader).toContainText('[perigo](javascript:alert(1))');
+    await expect(reader.locator('blockquote')).toHaveText('citado');
+    await expect(reader.getByRole('checkbox', { name: 'por fazer' })).not.toBeChecked();
+    await expect(reader.getByRole('checkbox', { name: 'feito', exact: true })).toBeChecked();
+    // A célula vazia não empurra a vizinha para a coluna errada.
+    await expect(reader.locator('td')).toHaveText(['1', '', '3']);
+    await expect(reader.locator('pre')).toHaveText('const x = 1;');
+    // HTML digitado é texto, e a imagem é link: nada é buscado fora sozinho.
+    await expect(reader.locator('img')).toHaveCount(0);
+    await expect(reader).toContainText('<img src=x onerror=alert(1)> e [colchetes]');
+  };
+
+  await expectFormatted(page.getByTestId('cartao-descricao-1'));
+  await page.getByTestId('modo-check').click();
+  await expectFormatted(page.getByTestId('check-linha-1').locator('.descricao-check'));
+});
+
+test('a task is checked in the field, and the length limit keeps what fits', async ({ page }) => {
+  const id = await createNoteOn(page, 'Markdown: tarefa e teto');
+  await seedOutline(page, id, [
+    { title: 'Fundamentos', depth: 0, description: '- [ ] gravar a aula\n\nfim' }
+  ]);
+  await page.reload();
+  await page.getByTestId('alternar-descricao-1').click();
+  await page.getByTestId('cartao-descricao-1').dblclick();
+
+  await page.locator('.campo-descricao .md-task').click();
+  await expect(page.locator('.campo-descricao .md-task')).toHaveAttribute('aria-checked', 'true');
+  await waitSaved(page);
+  expect(await savedDescription(page, id)).toBe('- [x] gravar a aula\n\nfim');
+
+  // Colar além do teto grava o que coube, como o campo nativo fazia.
+  await page.evaluate(() => navigator.clipboard.writeText('a'.repeat(3000)));
+  await page.keyboard.press('ControlOrMeta+v');
+  await waitSaved(page);
+  const saved = await savedDescription(page, id);
+  expect(saved).toHaveLength(2000);
+  expect(saved.startsWith('- [x] gravar a aula\n\nfimaaa')).toBe(true);
+});
+
+test('pressing Enter on an empty item leaves the list', async ({ page }) => {
+  const id = await createNoteOn(page, 'Markdown: sair da lista');
+  await seedOutline(page, id, [{ title: 'Fundamentos', depth: 0 }]);
+  await page.reload();
+  await page.getByTestId('pedir-descricao-1').click();
+
+  await page.keyboard.type('- um');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('fora da lista');
+  await expect(page.locator('.campo-descricao .md-bullet')).toHaveCount(1);
+  await waitSaved(page);
+  expect(await savedDescription(page, id)).toBe('- um\n\nfora da lista');
+});
+
+test('closing the field shows the text just typed, before it is saved', async ({ page }) => {
+  const id = await createNoteOn(page, 'Markdown: fechar logo depois');
+  await seedOutline(page, id, [{ title: 'Fundamentos', depth: 0, description: 'Texto antigo' }]);
+  await page.reload();
+  await page.getByTestId('alternar-descricao-1').click();
+  await page.getByTestId('cartao-descricao-1').dblclick();
+
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Texto **novo**');
+  await page.keyboard.press('Escape');
+  expect(await page.getByTestId('cartao-descricao-1').innerText()).toBe('Texto novo');
 });

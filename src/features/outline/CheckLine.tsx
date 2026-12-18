@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { COPY, LEVEL_NAMES } from '../../core/vocabulary';
+import { MarkdownView } from './MarkdownView';
 import type { CheckState } from '../../../shared/checkTree';
 import type { OutlineNode } from '../../../shared/types';
 
@@ -101,7 +102,11 @@ function CheckLineComponent({ node, index, number, levelNames, state, actions }:
       <div className="linha-corpo">
         <span className={`titulo-check estilo-${node.style}`}>{node.title}</span>
 
-        {hasDescription ? <p className="descricao-check">{node.description}</p> : null}
+        {hasDescription ? (
+          <div className="descricao-check">
+            <MarkdownView text={node.description} />
+          </div>
+        ) : null}
 
         {hasMedia ? (
           <div className="midia-controles">

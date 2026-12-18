@@ -54,8 +54,6 @@
   background: var(--tinta-2);
   font: 400 14px/1.55 var(--font-corpo);
   color: var(--giz-2);
-  /* O texto foi escrito com as quebras de linha do autor; elas são o conteúdo. */
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   cursor: text;
   transition: border-color 0.15s, background 0.15s;
@@ -81,18 +79,255 @@
   background: var(--tinta-3);
 }
 
-.campo-descricao {
-  resize: vertical;
-  min-height: 62px;
-  font: 400 14px/1.55 var(--font-corpo);
-  color: var(--giz-2);
+/* O campo. Os seletores levam três classes porque o editor injeta a folha dele
+   depois das do app, e com duas a ordem decidiria contra nós. O texto e o recuo
+   são os mesmos do card: trocar de um para o outro não pode mexer nas linhas. */
+.markdown-editor .cm-editor {
+  border: 1px solid var(--linha-fraca);
+  border-radius: var(--r-controle);
   background: var(--tinta);
-  border-color: var(--linha-fraca);
+  color: var(--giz-2);
+  cursor: text;
   transition: border-color 0.15s;
 }
 
-.campo-descricao:hover {
+.markdown-editor .cm-editor:hover {
   border-color: var(--linha);
+}
+
+.markdown-editor .cm-editor.cm-focused {
+  outline: 2px solid var(--ouro);
+  outline-offset: 1px;
+}
+
+.markdown-editor .cm-editor .cm-scroller {
+  font: 400 14px/1.55 var(--font-corpo);
+}
+
+.markdown-editor .cm-editor .campo-descricao {
+  min-height: 62px;
+  padding: var(--e-2);
+  caret-color: var(--giz);
+}
+
+.markdown-editor .cm-editor .cm-line {
+  padding: 0;
+}
+
+.markdown-editor .cm-editor .cm-placeholder {
+  color: var(--fumaca);
+}
+
+/* Markdown. As classes `md-` valem no campo e na leitura, para o que se vê
+   escrevendo ser o que se lê depois. */
+.markdown-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A quebra de linha simples do autor também é conteúdo, e não só o parágrafo. */
+.markdown-view p {
+  white-space: pre-wrap;
+}
+
+/* Os títulos da descrição ficam abaixo do título da linha, que é da estrutura. */
+.md-heading {
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--giz);
+}
+
+.md-heading-1 {
+  font-size: 20px;
+}
+
+.md-heading-2 {
+  font-size: 17px;
+}
+
+.md-heading-3 {
+  font-size: 15px;
+}
+
+.md-strong {
+  font-weight: 600;
+  color: var(--giz);
+}
+
+.md-emphasis {
+  font-style: italic;
+}
+
+.md-strikethrough,
+.md-done {
+  color: var(--fumaca);
+  text-decoration: line-through;
+}
+
+.md-code {
+  padding: 1px var(--e-1);
+  border-radius: 4px;
+  background: var(--solido);
+  font: 400 0.9em var(--font-dados);
+  color: var(--giz);
+}
+
+.md-link {
+  color: var(--ouro);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-quote {
+  border-left: 2px solid var(--linha-2);
+  color: var(--fumaca);
+}
+
+.markdown-view .md-quote,
+.markdown-editor .cm-editor .md-quote {
+  padding-left: var(--e-3);
+}
+
+.md-code-block {
+  background: var(--solido);
+  font: 400 12.5px/1.6 var(--font-dados);
+  color: var(--giz);
+}
+
+.markdown-view .md-code-block {
+  padding: var(--e-2) var(--e-3);
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+
+.markdown-view .md-code-block code {
+  font: inherit;
+}
+
+.markdown-editor .cm-editor .md-code-block {
+  padding: 0 var(--e-3);
+}
+
+.md-rule {
+  display: inline-block;
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--linha-2);
+  vertical-align: middle;
+}
+
+.markdown-view ul,
+.markdown-view ol {
+  display: flex;
+  flex-direction: column;
+  padding-left: 18px;
+}
+
+.markdown-view li::marker,
+.md-list-number {
+  color: var(--ouro);
+}
+
+.markdown-view .md-task-item {
+  list-style: none;
+  margin-left: -18px;
+}
+
+.markdown-view .md-task-item > ul,
+.markdown-view .md-task-item > ol {
+  margin-left: 18px;
+}
+
+.md-table {
+  overflow-x: auto;
+}
+
+.md-table table {
+  border-collapse: collapse;
+}
+
+.md-table th,
+.md-table td {
+  padding: var(--e-1) var(--e-3);
+  border: 1px solid var(--linha);
+  text-align: left;
+}
+
+.md-table th {
+  font-weight: 600;
+  color: var(--giz);
+}
+
+/* No campo a tabela continua texto: a fonte de largura fixa alinha as colunas. */
+.md-table-line {
+  font: 400 12.5px/1.6 var(--font-dados);
+}
+
+/* O sinal do Markdown, visível só com o cursor no trecho. */
+.md-sign {
+  color: var(--fumaca);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+/* Item de lista no campo: a linha que quebra continua alinhada com o texto. */
+.markdown-editor .cm-editor .md-list-line {
+  padding-left: var(--md-hang);
+  text-indent: calc(var(--md-hang) * -1);
+}
+
+/* Dois espaços de recuo ocupam o mesmo que um nível de lista na leitura. */
+.md-nested-space {
+  display: inline-block;
+  letter-spacing: 5px;
+  text-indent: 0;
+}
+
+.md-bullet {
+  display: inline-block;
+  width: 14px;
+  text-indent: 0;
+}
+
+.md-bullet::before {
+  content: '•';
+  color: var(--ouro);
+}
+
+.md-task {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--fumaca);
+  border-radius: 4px;
+  font: 600 11px/12px var(--font-corpo);
+  text-align: center;
+  text-decoration: none;
+  text-indent: 0;
+  vertical-align: -2px;
+}
+
+.markdown-view .md-task {
+  margin-right: var(--e-1);
+}
+
+.markdown-editor .md-task {
+  cursor: pointer;
+}
+
+.md-task[aria-checked='true'] {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--tinta);
+}
+
+.md-task[aria-checked='true']::before {
+  content: '✓';
 }
 
 /* O pedido de descrição vive no grupo de controles da linha e some junto com

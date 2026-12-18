@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { COPY } from '../../core/vocabulary';
 import { NODE_DESCRIPTION_MAX_LENGTH } from '../../../shared/validation/outline';
+import { MarkdownEditor } from './MarkdownEditor';
+import { MarkdownView } from './MarkdownView';
 import './lineDescription.css';
 
 interface LineDescriptionProps {
@@ -31,6 +33,9 @@ interface LineDescriptionProps {
  * que vai escrever: duplo clique no card, ou o botão nomeado ao lado. Clicar
  * fora, ou `Esc`, devolve o card.
  *
+ * O texto é Markdown nos dois estados: o card o lê formatado, e o campo formata
+ * enquanto o autor digita.
+ *
  * Esconder nunca altera nem apaga o que está gravado (RULE-noteon-06): apagar é
  * botão próprio, com rótulo distinto, e passa pelo modal por perder conteúdo.
  */
@@ -51,7 +56,6 @@ export function LineDescription({
   /** O campo está aberto. Fechado, o mesmo texto aparece no card de leitura. */
   const [writing, setWriting] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
   const hasDescription = description.trim() !== '';
   const painelId = `descricao-${nodeId}`;
 
@@ -68,11 +72,6 @@ export function LineDescription({
     setWriting(open && !description.trim());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  // Entrar no campo põe o cursor nele; voltar ao card não mexe no conteúdo.
-  useEffect(() => {
-    if (writing) field.current?.focus();
-  }, [writing]);
 
   // A gravação pode voltar com o campo limpo (apagar) — aí o rascunho segue.
   useEffect(() => {
@@ -107,10 +106,6 @@ export function LineDescription({
   }, [writing]);
 
   if (!hasDescription && !open) return null;
-
-  // Enquanto a gravação não voltou, o card mostra o que o autor acabou de
-  // escrever: cair para o texto do servidor aqui pareceria perda de conteúdo.
-  const readable = description || draft;
 
   return (
     <div className="linha-descricao" data-testid={`descricao-linha-${line}`} ref={root}>
@@ -163,23 +158,22 @@ export function LineDescription({
           title={COPY.outline.editDescriptionTitle}
           onDoubleClick={() => setWriting(true)}
         >
-          {readable}
+          {/* O rascunho, e não o texto gravado: até a gravação voltar ele é o
+              mais novo, e mostrar o antigo pareceria perda de conteúdo. */}
+          <MarkdownView text={draft} />
         </div>
       ) : null}
 
       {writing ? (
-        <textarea
-          ref={field}
+        <MarkdownEditor
           id={painelId}
-          className="campo-descricao"
-          rows={3}
           value={draft}
           maxLength={NODE_DESCRIPTION_MAX_LENGTH}
           placeholder={COPY.outline.descriptionPlaceholder(levelName)}
-          aria-label={COPY.outline.descriptionField(levelName, number)}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            onChange(nodeId, event.target.value);
+          label={COPY.outline.descriptionField(levelName, number)}
+          onChange={(text) => {
+            setDraft(text);
+            onChange(nodeId, text);
           }}
         />
       ) : null}
