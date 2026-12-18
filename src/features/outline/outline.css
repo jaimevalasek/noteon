@@ -1,6 +1,12 @@
 /* Estrutura do NoteOn — uma lista só, de cima para baixo, com o recuo
    contando a hierarquia. Nada de cartão nem grade: a tipografia é a composição. */
 
+.outline-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--e-4);
+}
+
 .cabecalho-estrutura {
   display: flex;
   align-items: baseline;

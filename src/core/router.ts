@@ -29,7 +29,20 @@ export function parseHash(hash: string): Route | null {
 }
 
 export function navigate(path: string): void {
-  window.location.hash = path.startsWith('/') ? path : `/${path}`;
+  const hash = `#${path.startsWith('/') ? path : `/${path}`}`;
+  if (hash === window.location.hash) return;
+
+  const previous = parseHash(window.location.hash);
+  window.location.hash = hash;
+  if (previous) {
+    window.history.replaceState({ ...window.history.state, noteonCanGoBack: true }, '');
+  }
+}
+
+export function goBack(fallback: string): void {
+  // A direct link can have a browser history entry from outside NoteOn.
+  if (window.history.state?.noteonCanGoBack === true) window.history.back();
+  else navigate(fallback);
 }
 
 export function useRoute(): Route | null {

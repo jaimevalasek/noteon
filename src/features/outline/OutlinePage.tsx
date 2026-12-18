@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '../../core/api';
-import { navigate, routes } from '../../core/router';
+import { goBack, navigate, routes } from '../../core/router';
 import { COPY, LEVEL_NAMES } from '../../core/vocabulary';
 import { useOpenNoteOn } from '../../core/store';
 import { ErrorBanner } from '../../ui/ErrorBanner';
@@ -285,9 +285,18 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
 
   return (
     <div className="pagina" data-testid="noteon-estrutura">
-      <button type="button" className="voltar" onClick={() => navigate(routes.noteons())}>
-        {COPY.nav.backToNoteons}
-      </button>
+      <nav className="outline-navigation" aria-label="Navegação deste NoteOn">
+        <button
+          type="button"
+          className="voltar"
+          onClick={() => goBack(routes.noteons(noteon.workspaceId))}
+        >
+          {COPY.nav.back}
+        </button>
+        <button type="button" className="voltar" onClick={() => navigate(routes.noteons())}>
+          {COPY.nav.backToNoteons}
+        </button>
+      </nav>
 
       <div className="cabecalho-estrutura">
         <h1>{noteon.title}</h1>

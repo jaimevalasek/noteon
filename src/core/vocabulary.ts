@@ -46,6 +46,7 @@ export const LEVEL_NAMES = [VOCABULARY.module, VOCABULARY.item, VOCABULARY.subit
 export const COPY = {
   nav: {
     noteons: 'Seus NoteOns',
+    back: '← Voltar',
     backToNoteons: '← Todos os NoteOns'
   },
   noteons: {

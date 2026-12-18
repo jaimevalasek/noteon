@@ -133,6 +133,40 @@ test('recarregar reabre no mesmo workspace: o lugar mora na rota', async ({ page
   await expect(page.getByTestId('descricao-workspace')).toHaveText('O que ainda não tem forma');
 });
 
+test('"Voltar" restores the previous workspace from a NoteOn after reload', async ({ page }) => {
+  await goToCatalog(page);
+  await createWorkspace(page, 'Workspace de retorno');
+  const workspaceUrl = page.url();
+  const noteonId = await createNoteOnHere(page, 'NoteOn de retorno');
+  await page.goBack();
+  await page.getByTestId(`abrir-${noteonId}`).click();
+  const noteonUrl = page.url();
+  await page.reload();
+
+  await page.getByRole('button', { name: '← Voltar', exact: true }).click();
+  await expect(page).toHaveURL(workspaceUrl);
+  await expect(tab(page, 'Workspace de retorno')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId(`noteon-${noteonId}`)).toBeVisible();
+
+  await page.goForward();
+  await expect(page).toHaveURL(noteonUrl);
+  await page.getByRole('button', { name: '← Todos os NoteOns', exact: true }).click();
+  await expect(tab(page, HOME)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('"Voltar" opens the NoteOn workspace when the note was opened from a direct link', async ({ page }) => {
+  await goToCatalog(page);
+  await createWorkspace(page, 'Workspace do link direto');
+  const noteonId = await createNoteOnHere(page, 'NoteOn do link direto');
+
+  const directPage = await page.context().newPage();
+  await directPage.goto('/#/noteons');
+  await directPage.goto(`/#/noteon/${noteonId}`);
+  await directPage.getByRole('button', { name: '← Voltar', exact: true }).click();
+  await expect(tab(directPage, 'Workspace do link direto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(directPage.getByTestId(`noteon-${noteonId}`)).toBeVisible();
+});
+
 test('editar troca nome e descrição na barra e no cabeçalho, sem recarregar', async ({ page }) => {
   await goToCatalog(page);
   await createWorkspace(page, 'Nome velho', 'Descrição velha');
