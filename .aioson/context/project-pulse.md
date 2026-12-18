@@ -1,9 +1,9 @@
 ---
-last_updated: 2026-08-29
+last_updated: 2026-12-18
 last_agent: dev
 last_gate: Gate D: approved
-active_feature: workspaces
-active_work: "workspaces → @dev → in_progress"
+active_feature: structure-write-order
+active_work: "structure-write-order → @dev → in_progress"
 blockers: none
 next_recommendation: "nada pendente"
 ---
@@ -13,12 +13,12 @@ next_recommendation: "nada pendente"
 ## Status
 
 - **Last agent:** @dev
-- **Active feature:** workspaces
-- **Active work:** workspaces → @dev → in_progress
+- **Active feature:** structure-write-order
+- **Active work:** structure-write-order → @dev → in_progress
 - **Next:** nada pendente
 
 ## Recent Activity
 
-- 2026-08-28 @dev → check-mode: Modo Check implementado nas tres fases pelo caminho de producao
-- 2026-08-28 @qa → check-mode: QA verdict PASS from production-path evidence
-- 2026-08-29 @dev → workspaces: Simple plan de workspaces implementado e verificado no app real
+- 2026-12-18 @dev → live-markdown: Modo Estrutura: mover, recuar e remover linhas em sequencia nao volta mais nem perde movimento
+- 2026-12-18 @dev → structure-write-order: Texto e linha nova sobrevivem a mexer na estrutura durante a gravacao; dois ajustes no Markdown
+- 2026-12-18 @dev → structure-write-order: Aviso de gravacao fica ate o que falhou estar gravado, e nomeia a linha

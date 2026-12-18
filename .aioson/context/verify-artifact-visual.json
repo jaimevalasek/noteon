@@ -1,7 +1,7 @@
 {
   "generator": "aioson verify:artifact@1.0.0",
   "kind": "visual",
-  "slug": "workspaces",
+  "slug": "structure-write-order",
   "root": "C:\\dev\\playapps\\aioson-noteon",
   "mode": "advisory",
   "ok": true,
@@ -9,14 +9,10 @@
   "verdict": "pass",
   "issues": [],
   "warnings": [
-    "36 spacing values off the 4px grid (padding: 14px, gap: 2px, padding: 6px, padding-left: 9px, …) — systemless rhythm is the most visible amateur tell",
-    "5 spaced em dash(es) across UI copy and mock content (\"`migrate-check OK — schema v${version}, ta\", \"`smoke-boot OK — porta ${port}, ${catal\", \".body.fields[0].field} — ${result.body.fields[0\", …) — repeated em-dash cadence is a model-writing tell; keep a deliberate few and rewrite the rest with periods, colons, or shorter sentences. Quotations stay verbatim — judge in context",
-    "generation tell: 2 rule(s) ride a thick colored side border — the most recognizable generated-UI signature; carry the state in a background wash, an icon, or the tokened border system instead (status/tab/blockquote contexts are already exempt)",
-    "generation tell: 1 kicker/eyebrow label(s) directly above a heading — the heading carries its own weight; delete the label and let display scale argue. No brief earns this one back",
-    "generation tell: saturated display face in the display role (inter) — the faces every model reaches for by reflex, so the reader cannot tell a choice from a default; unless an extracted identity or a named brand reason pins this face, take the draw's pairing or another face with a point of view",
-    "generation tell: 2 font-size declaration(s) under 11px (10px) — functional text floors at 11px; if it matters enough to render, it matters enough to read",
-    "visual conformance NOT measured: no recorded prototype evidence for workspaces — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it",
-    "cross-project palette repetition / visual fingerprint: accent hue ~85° on a dark ground resembles recent project \"aioson-com\" (Δ3°, same accent family with the ground polarity flipped) — palette, type, material and motion fingerprints are compared so sameness cannot hide behind one changed color; draw a diversified start with `aioson design:seed` (or extract an identity from the owner's references), or record why these products genuinely share the family"
+    "14 spacing values off the 4px grid (gap: 3px, padding: 1px, padding: 3px, margin-left: 3px, …) — systemless rhythm is the most visible amateur tell",
+    "craft floor: 0/5 premium levers active — missing: a delivered typeface (0 @font-face, webfont link absent); display-scale type (largest font-size 15px, floor 56px); material depth (1 gradients, 0 layered shadows, 0 blur, grain no); motion choreography (0 keyframes, 0 animated declarations, 13 transitions, no scroll reveal, no signature surface); verified evidence imagery (0 verified, 1 awaiting runtime verification). Hygiene alone reads as a default document, not a designed product; each lever is optional, the floor is not (visual-effects.md owns the vocabulary, the register's premium bar owns the shape)",
+    "motion is hover-only: 13 transitions, 0 @keyframes, 0 animated declarations, no scroll reveal and no signature surface — state feedback is hygiene, not choreography. A surface reads animated when something moves without being poked: an ambient backdrop, a scroll-driven reveal, or an entrance system with reduced-motion handled (visual-effects.md owns the vocabulary)",
+    "visual conformance NOT measured: no recorded prototype evidence for structure-write-order — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it"
   ],
   "checks": [
     {
@@ -26,73 +22,155 @@
     }
   ],
   "metrics": {
-    "declarations": 818,
-    "token_adherence_pct": 80,
-    "tokenized_values": 246,
-    "literal_values": 61,
-    "spacing_on_grid": 13,
-    "spacing_off_grid": 36,
+    "declarations": 524,
+    "scoped_declarations": 368,
+    "css_scope": {
+      "scoped": true,
+      "excluded_selectors": [
+        ".vocabulario-linha",
+        ".vocabulario-linha.invalido",
+        ".vocabulario-linha .erro-campo",
+        ".markdown-editor .cm-editor",
+        ".markdown-editor .cm-editor:hover",
+        ".markdown-editor .cm-editor.cm-focused",
+        ".markdown-editor .cm-editor .cm-scroller",
+        ".markdown-editor .cm-editor .campo-descricao",
+        ".markdown-editor .cm-editor .cm-line",
+        ".markdown-editor .cm-editor .cm-placeholder",
+        ".markdown-view",
+        ".markdown-view p",
+        ".md-heading",
+        ".md-heading-1",
+        ".md-heading-2",
+        ".md-heading-3",
+        ".md-strong",
+        ".md-emphasis",
+        ".md-strikethrough",
+        ".md-done",
+        ".md-code",
+        ".md-link",
+        ".md-quote",
+        ".markdown-view .md-quote",
+        ".markdown-editor .cm-editor .md-quote",
+        ".md-code-block",
+        ".markdown-view .md-code-block",
+        ".markdown-view .md-code-block code",
+        ".markdown-editor .cm-editor .md-code-block",
+        ".md-rule",
+        ".markdown-view ul",
+        ".markdown-view ol",
+        ".markdown-view li::marker",
+        ".md-list-number",
+        ".markdown-view .md-task-item",
+        ".markdown-view .md-task-item > ul",
+        ".markdown-view .md-task-item > ol",
+        ".md-table",
+        ".md-table table",
+        ".md-table th",
+        ".md-table td",
+        ".md-table-line",
+        ".md-sign",
+        ".markdown-editor .cm-editor .md-list-line",
+        ".md-nested-space",
+        ".md-bullet",
+        ".md-bullet::before",
+        ".md-task",
+        ".markdown-view .md-task",
+        ".markdown-editor .md-task",
+        ".titulo-linha.estilo-h1",
+        ".titulo-linha.estilo-h2",
+        ".titulo-linha.estilo-h3",
+        ".titulo-linha.estilo-text",
+        ".titulo-linha.estilo-bold",
+        ".modal .quadro-midia",
+        ".modal .abrir-externo",
+        ".modal .origem-midia",
+        ".titulo-linha",
+        ".titulo-linha:hover",
+        ".titulo-linha:focus",
+        ".titulo-check"
+      ],
+      "uncertain_selectors": [
+        ".etiqueta-nivel:hover,\n.etiqueta-nivel[aria-expanded='true']",
+        ".etiqueta-nivel:hover .seta-vocabulario,\n.etiqueta-nivel:focus-visible .seta-vocabulario,\n.etiqueta-nivel[aria-expanded='true'] .seta-vocabulario",
+        ".opcao-vocabulario[data-current='true'] .nomes-vocabulario",
+        ".apagar-vocabulario:not(:disabled)",
+        ".apagar-vocabulario:not(:disabled):hover",
+        ".criar-vocabulario:not(:disabled):hover",
+        ".md-task[aria-checked='true']",
+        ".md-task[aria-checked='true']::before",
+        ".modal:has(.quadro-midia)",
+        ".linha-midia",
+        ".linha-midia .fechar-midia",
+        ".linha-midia .erro-campo",
+        ".modo-noteon[aria-pressed='true']",
+        ".linha-estrutura[data-level='1']",
+        ".linha-estrutura[data-level='2']",
+        ".linha-estrutura[data-level='0'] .rotulo-nivel",
+        ".linha-estrutura[data-typing='true'] .linha-acoes",
+        ".linha-acoes .btn:hover:not([disabled])",
+        ".linha-acoes .btn[disabled]",
+        ".botao-adicionar:hover:not([disabled])",
+        ".linha-check[data-level='1']",
+        ".linha-check[data-level='2']",
+        ".linha-check[data-level='0'] .rotulo-nivel",
+        ".caixa-check[data-state='checked']",
+        ".caixa-check[data-state='partial']",
+        ".linha-check[data-state='checked'] .titulo-check",
+        ".linha-estrutura[data-level='1'],\n  .linha-check[data-level='1']",
+        ".linha-estrutura[data-level='2'],\n  .linha-check[data-level='2']"
+      ],
+      "dynamic_markup": true,
+      "limitation": "Source reachability only; cascade, visibility, selector relationships and runtime states require browser inspection."
+    },
+    "composition_signature": null,
+    "token_adherence_pct": 82,
+    "tokenized_values": 120,
+    "literal_values": 26,
+    "spacing_on_grid": 5,
+    "spacing_off_grid": 14,
     "depth_strategies": [
       "borders"
     ],
     "depth_counts": {
-      "borders": 27,
+      "borders": 9,
       "shadows": 1,
       "blur": 0
     },
-    "font_families": [
-      "inter",
-      "jetbrains mono"
-    ],
-    "display_face": "inter",
+    "font_families": [],
+    "display_face": null,
     "font_delivery": {
-      "font_face_blocks": 2,
+      "font_face_blocks": 0,
       "webfont_linked": false,
       "stylesheet_urls": [],
-      "declared_families": [
-        "inter",
-        "jetbrains mono"
-      ],
-      "delivered_families": [
-        "inter",
-        "jetbrains mono"
-      ],
+      "declared_families": [],
+      "delivered_families": [],
       "undelivered_families": [],
-      "delivered": true
+      "delivered": false
     },
-    "max_font_size_px": 17,
-    "font_size_count": 8,
+    "max_font_size_px": 15,
+    "font_size_count": 4,
     "fluid_type": false,
-    "keyframes": 3,
-    "animated_declarations": 3,
-    "reduced_motion_handled": true,
+    "keyframes": 0,
+    "animated_declarations": 0,
+    "reduced_motion_handled": false,
     "motion": {
-      "designed": true,
-      "transition_only": false,
-      "transitions": 20,
-      "keyframes": 3,
-      "keyframe_names": [
-        "modal-entra",
-        "toast-entra",
-        "brilho-sk"
-      ],
-      "applied_keyframes": 3,
-      "applied_keyframe_names": [
-        "modal-entra",
-        "toast-entra",
-        "brilho-sk"
-      ],
+      "designed": false,
+      "transition_only": true,
+      "transitions": 13,
+      "keyframes": 0,
+      "keyframe_names": [],
+      "applied_keyframes": 0,
+      "applied_keyframe_names": [],
       "unapplied_keyframes": [],
-      "animated_declarations": 3,
-      "ambient_loops": 1,
-      "signature": true,
-      "signature_kinds": [
-        "animated backdrop"
-      ],
+      "animated_declarations": 0,
+      "ambient_loops": 0,
+      "signature": false,
+      "signature_kinds": [],
       "scroll_reveal": false,
-      "reduced_motion_handled": true,
-      "reduced_motion_declared": true,
-      "reduced_motion_effective": true
+      "reduced_motion_handled": false,
+      "reduced_motion_declared": false,
+      "reduced_motion_effective": false
     },
     "states_present": [
       "loading",
@@ -107,7 +185,7 @@
       "focusable": true,
       "controls": true,
       "data_entry": true,
-      "async_work": true,
+      "async_work": false,
       "collections": true
     },
     "states_owed": [
@@ -122,32 +200,20 @@
     "max_card_sibling_run": 0,
     "card_sibling_class": null,
     "emoji_glyphs": [],
-    "em_dash_prose": 5,
+    "em_dash_prose": 0,
     "prototype_anchors": false,
     "primary_marker": false,
     "tour_marker": false,
-    "media_elements": 2,
+    "media_elements": 1,
     "media_evidence": {
       "status": "unverified",
-      "candidates": 3,
+      "candidates": 1,
       "verified": 0,
-      "unverified": 3,
+      "unverified": 1,
       "items": [
-        {
-          "kind": "img",
-          "source": "{source.url}",
-          "verified": false,
-          "reason": "requires rendered load verification"
-        },
         {
           "kind": "video",
           "source": "{source.url}",
-          "verified": false,
-          "reason": "requires rendered load verification"
-        },
-        {
-          "kind": "css-image",
-          "source": "%23n",
           "verified": false,
           "reason": "requires rendered load verification"
         }
@@ -155,45 +221,38 @@
     },
     "native_dialog_calls": [],
     "structured_inputs_without_semantics": [],
-    "destructive_controls": 5,
+    "destructive_controls": 3,
     "dialog_machinery": true,
     "kanban_surface": false,
-    "dnd_markers": false,
+    "dnd_markers": true,
     "management_surface": false,
-    "widget_markers": false,
+    "widget_markers": true,
     "palette": {
-      "color_literals": 168,
-      "chromatic_share_pct": 30,
-      "hue_clusters": 5,
-      "accent_hue": 85,
-      "accent_chroma": 0.132,
+      "color_literals": 1,
+      "chromatic_share_pct": 0,
+      "hue_clusters": 0,
+      "accent_hue": null,
+      "accent_chroma": null,
       "ground": {
-        "hex": "#0b0a08",
-        "l": 0.15,
-        "c": 0.005,
-        "h": 86,
+        "hex": "#000000",
+        "l": 0,
+        "c": 0,
+        "h": 0,
         "pole": "dark"
       }
     },
     "tells": {
-      "active": 4,
-      "present": [
-        "colored side border",
-        "kicker above heading",
-        "saturated display face",
-        "tiny text"
-      ],
+      "active": 0,
+      "present": [],
       "gradient_text": 0,
-      "colored_side_border": 2,
-      "kicker_above_heading": 1,
+      "colored_side_border": 0,
+      "kicker_above_heading": 0,
       "icon_tile_stack": 0,
       "chromatic_glow": 0,
       "block_shadow": 0,
-      "saturated_display_faces": [
-        "inter"
-      ],
+      "saturated_display_faces": [],
       "bounce_easing": 0,
-      "tiny_text": 2,
+      "tiny_text": 0,
       "buzzwords": 0,
       "negation_pivots": 0,
       "sanctioned_faces": []
@@ -202,88 +261,100 @@
       "mode": "unknown",
       "source": "detected",
       "detected": "unknown",
-      "operate_score": 2,
+      "operate_score": 1,
       "brand_score": 0,
       "operate_signals": [
-        "sidebar shell",
-        "dense forms"
+        "board / drag-and-drop"
       ],
       "brand_signals": []
     },
     "utility_classes": {
-      "tokens": 147,
-      "utility": 0,
-      "share": 0
+      "tokens": 121,
+      "utility": 1,
+      "share": 0.01
+    },
+    "embedded_assets": {
+      "bytes": 0,
+      "authored_style_bytes": 0,
+      "authored_style_share_pct": 0,
+      "markup_bytes": 0,
+      "markup_share_pct": 0,
+      "quarantined_bytes": 0,
+      "kinds": {}
     },
     "craft": {
       "measured": true,
       "mode": "unknown",
-      "active_levers": 3,
+      "active_levers": 0,
       "lever_count": 5,
       "levers": {
-        "typeface": true,
+        "typeface": false,
         "display_scale": false,
-        "material": true,
-        "motion": true,
+        "material": false,
+        "motion": false,
         "evidence": false
       },
-      "material_techniques": [
-        "gradients",
-        "grain",
-        "modern color"
-      ],
-      "material_depth": 3,
+      "material_techniques": [],
+      "material_depth": 0,
       "browser_surfaces": {
-        "count": 3,
+        "count": 2,
         "present": [
-          "scrollbar",
           ":focus-visible",
           "tabular numerals"
         ]
       },
       "weight": {
         "scored": true,
-        "score": 40,
+        "score": 10,
         "bar": 60,
+        "register": null,
+        "applicable_axes": [
+          "typography",
+          "atmosphere",
+          "motion",
+          "composition",
+          "media"
+        ],
+        "limitation": "Technique coverage, not an aesthetic verdict. Inspect hierarchy, composition and domain fit in the browser.",
         "grades": {
           "typography": 0,
-          "atmosphere": 2,
-          "motion": 1,
+          "atmosphere": 0,
+          "motion": 0,
           "composition": 1,
           "media": 0
         },
         "signals": {
           "hover_transforms": 0,
-          "atmospheric_layers": 1,
+          "atmospheric_layers": 0,
           "big_blurs": 0,
           "overlap_signals": 3,
-          "media_cover": 1,
-          "tracked_caps": 18,
-          "italic_contrast": true,
-          "weight_steps": 4
+          "media_cover": 0,
+          "tracked_caps": 10,
+          "italic_contrast": false,
+          "weight_steps": 0
         }
       },
+      "precision": {
+        "scored": false,
+        "reason": "unknown surface: the premium axis is weight, not precision"
+      },
       "unapplied_effects": [],
-      "gradient_count": 4,
+      "gradient_count": 1,
       "layered_shadow_declarations": 0,
-      "grain_noise": true,
+      "grain_noise": false,
       "blend_modes": 0,
       "mask_layers": 0,
-      "modern_color_functions": 6,
-      "background_images": 1,
-      "transition_declarations": 20,
+      "modern_color_functions": 0,
+      "background_images": 0,
+      "transition_declarations": 13,
       "scroll_reveal": false,
       "modern_css": [
         ":has()",
-        "aspect-ratio",
-        "oklch/color-mix",
         "popover/dialog"
       ],
       "modern_css_capabilities": {
         "features": [
           ":has()",
-          "aspect-ratio",
-          "oklch/color-mix",
           "popover/dialog"
         ],
         "capabilities": {
@@ -295,18 +366,14 @@
             "active": true
           },
           "responsive": {
-            "present": [
-              "aspect-ratio"
-            ],
-            "count": 1,
-            "active": true
+            "present": [],
+            "count": 0,
+            "active": false
           },
           "color": {
-            "present": [
-              "oklch/color-mix"
-            ],
-            "count": 1,
-            "active": true
+            "present": [],
+            "count": 0,
+            "active": false
           },
           "typography": {
             "present": [],
@@ -331,77 +398,36 @@
             "active": false
           }
         },
-        "active_capabilities": 4,
+        "active_capabilities": 2,
         "capability_count": 7
       }
     },
+    "design_choices": {},
     "files": [
-      "index.html",
-      "src/features/noteons/noteons.css",
+      "src/features/outline/levelScheme.css",
       "src/features/outline/lineDescription.css",
       "src/features/outline/lineStyle.css",
       "src/features/outline/mediaModal.css",
       "src/features/outline/outline.css",
-      "src/features/workspaces/workspaces.css",
-      "src/ui/chrome.css",
-      "src/ui/fonts.css",
-      "src/ui/modal.css",
-      "src/ui/motion.css",
-      "src/ui/tokens.css",
-      "scripts/migrate-check.mjs",
-      "scripts/smoke-boot.mjs",
-      "server/src/app.ts",
-      "server/src/db/database.ts",
-      "server/src/db/migrations.ts",
-      "server/src/db/paths.ts",
-      "server/src/http/apiCatalog.ts",
-      "server/src/http/errors.ts",
-      "server/src/main.ts",
-      "server/src/repositories/highlightRepository.ts",
-      "server/src/repositories/noteonRepository.ts",
-      "server/src/repositories/outlineRepository.ts",
-      "server/src/repositories/workspaceRepository.ts",
-      "server/src/routes/highlightTiers.ts",
-      "server/src/routes/media.ts",
-      "server/src/routes/noteons.ts",
-      "server/src/routes/platform.ts",
-      "server/src/routes/workspaces.ts",
-      "server/src/services/highlightService.ts",
-      "server/src/services/mediaService.ts",
-      "server/src/services/noteonService.ts",
-      "server/src/services/outlineService.ts",
-      "server/src/services/workspaceService.ts",
-      "shared/checkRollup.ts",
-      "shared/checkTree.ts",
-      "shared/types.ts",
-      "shared/validation/highlight.ts",
-      "shared/validation/lineStyle.ts",
-      "shared/validation/noteon.ts",
-      "shared/validation/outline.ts",
-      "shared/validation/result.ts",
-      "shared/validation/viewMode.ts",
-      "shared/validation/workspace.ts",
-      "src/App.tsx",
-      "src/core/api.ts",
-      "src/core/router.ts",
-      "src/core/store.ts",
-      "src/core/vocabulary.ts",
-      "src/features/media/videoSource.ts",
-      "src/features/noteons/CoverThumb.tsx",
-      "src/features/noteons/HighlightBadge.tsx",
-      "src/features/noteons/HighlightColorPicker.tsx",
-      "src/features/noteons/HighlightPicker.tsx",
-      "src/features/noteons/HighlightTiersForm.tsx",
-      "src/features/noteons/NoteOnForm.tsx",
-      "src/features/noteons/NoteOnListPage.tsx",
       "src/features/outline/CheckLine.tsx",
-      "src/features/outline/LineDescription.tsx"
+      "src/features/outline/LevelNamePicker.tsx",
+      "src/features/outline/LevelSchemesForm.tsx",
+      "src/features/outline/LineDescription.tsx",
+      "src/features/outline/LineMedia.tsx",
+      "src/features/outline/LineStylePicker.tsx",
+      "src/features/outline/MarkdownEditor.tsx",
+      "src/features/outline/MarkdownView.tsx",
+      "src/features/outline/MediaModal.tsx",
+      "src/features/outline/OutlineLine.tsx",
+      "src/features/outline/OutlinePage.tsx",
+      "src/features/outline/outlineTree.ts",
+      "src/features/outline/useOutlineAutosave.ts"
     ],
     "corpus": {
-      "documents": 1,
-      "stylesheets": 11,
-      "components": 64,
-      "files_total": 76,
+      "documents": 0,
+      "stylesheets": 5,
+      "components": 13,
+      "files_total": 18,
       "truncated": 0
     },
     "conformance": {
@@ -418,17 +444,8 @@
         "modern CSS"
       ],
       "regressed": [],
-      "reason": "no recorded prototype evidence for workspaces — nothing to hold the implementation to"
+      "reason": "no recorded prototype evidence for structure-write-order — nothing to hold the implementation to"
     },
-    "palette_repeat": {
-      "project": "aioson-com",
-      "delta_deg": 3,
-      "reason": "same accent family with the ground polarity flipped",
-      "same_face": false,
-      "same_material": false,
-      "same_motion": true
-    },
-    "fingerprint_recorded": true,
     "assurance": {
       "verdict": "pass",
       "reasons": [],

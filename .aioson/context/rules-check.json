@@ -3,23 +3,83 @@
   "root": "C:\\dev\\playapps\\aioson-noteon",
   "scope": "changed",
   "scope_fallback": null,
-  "scanned_files": 103,
-  "rules_total": 217,
+  "scanned_files": 36,
+  "rules_total": 232,
   "coverage": {
     "rules": {
       "total": 21,
       "enforced": 2
     },
     "docs": {
-      "total": 152,
-      "enforced": 0
+      "total": 171,
+      "enforced": 3
     },
     "skills": {
-      "total": 44,
+      "total": 40,
       "enforced": 1
     }
   },
   "rules_enforced": [
+    {
+      "name": "code-size-limits",
+      "path": ".aioson/docs/quality/code-size-limits.md",
+      "governance_surface": "docs",
+      "authority": "advisory",
+      "enforcement": "file-size",
+      "surface": "code",
+      "summary": "a file stays under its logic-line limit — a God object is a measured finding, not a feeling",
+      "violations": 0,
+      "ok": true,
+      "accepted_debt": 0
+    },
+    {
+      "name": "code-size-limits",
+      "path": ".aioson/docs/quality/code-size-limits.md",
+      "governance_surface": "docs",
+      "authority": "advisory",
+      "enforcement": "function-size",
+      "surface": "code",
+      "summary": "a function stays under its logic-line limit — one responsibility per named body",
+      "violations": 6,
+      "ok": false,
+      "accepted_debt": 0
+    },
+    {
+      "name": "coupling-limits",
+      "path": ".aioson/docs/quality/coupling-limits.md",
+      "governance_surface": "docs",
+      "authority": "advisory",
+      "enforcement": "module-fan-out",
+      "surface": "code",
+      "summary": "a module imports at most its limit of internal modules — coupling is counted, not felt",
+      "violations": 1,
+      "ok": false,
+      "accepted_debt": 0
+    },
+    {
+      "name": "coupling-limits",
+      "path": ".aioson/docs/quality/coupling-limits.md",
+      "governance_surface": "docs",
+      "authority": "advisory",
+      "enforcement": "import-cycle",
+      "surface": "code",
+      "summary": "no import cycles — a module never depends on something that depends on it",
+      "violations": 0,
+      "ok": true,
+      "accepted_debt": 0
+    },
+    {
+      "name": "duplicate-declarations",
+      "path": ".aioson/docs/quality/duplicate-declarations.md",
+      "governance_surface": "docs",
+      "authority": "advisory",
+      "enforcement": "duplicate-declaration",
+      "surface": "code",
+      "summary": "a top-level helper is written once — the same name and body in two source files is a copy",
+      "violations": 2,
+      "ok": false,
+      "accepted_debt": 0
+    },
     {
       "name": "source-code-language-convention",
       "path": ".aioson/rules/source-code-language-convention.md",
@@ -28,8 +88,8 @@
       "enforcement": "source-code-language",
       "surface": "code",
       "summary": "source identifiers, filenames, and directories use technical English",
-      "violations": 0,
-      "ok": true,
+      "violations": 48,
+      "ok": false,
       "accepted_debt": 0
     },
     {
@@ -74,8 +134,8 @@
     "app-data-bindings",
     "app-database-choice",
     "app-playbooks",
+    "app-readiness",
     "atendimento-squad-integration",
-    "audit-mode",
     "auth-integration-gaps",
     "auth-services-and-testing",
     "autonomy-protocol",
@@ -84,10 +144,10 @@
     "benchmark-traversal",
     "briefing-craft",
     "browser-dast-playbook",
+    "browser-walkthrough",
     "campaign-package",
     "code-health-analysis",
     "completeness-checklist",
-    "component-map",
     "content-output",
     "context-and-handoff",
     "continuity-recovery",
@@ -97,18 +157,20 @@
     "coverage-standard",
     "creation-flow",
     "dashboard-app-form-publish-mapping",
-    "debugging-escalation",
-    "design-execution",
-    "design-gate",
+    "delivery-followups",
+    "deployment-diary",
     "dev-link-install",
     "dimensions-and-synthesis",
+    "dokploy-playbook",
     "domain-breadth",
     "domain-classification",
+    "engineering",
     "enriched-profile-contract",
     "enrichment-paths",
     "eval-gate",
     "evidence-and-inference",
     "evidence-and-quality",
+    "evidence-shape",
     "example-external-api-context",
     "execution-discipline",
     "execution-lanes",
@@ -117,6 +179,7 @@
     "feature-completeness-contract",
     "feature-continuity-mapping",
     "feature-expansion-taxonomy",
+    "feature-lifecycle",
     "federation-model",
     "forge-package-contract",
     "forge-verification",
@@ -127,8 +190,12 @@
     "handoff-persistence",
     "harness-contract",
     "harness-terminal-clipboard",
+    "implementation-decisions",
+    "improvement-radar",
     "integration-manual",
     "investigation-strategy",
+    "jev-agent-review",
+    "jev-review",
     "LAYERS",
     "legacy-agent-contract",
     "legacy-agent-contract",
@@ -146,15 +213,22 @@
     "llm-supplychain",
     "local-dev-testing",
     "local-tts-integration",
+    "logged-in-screens",
     "manifest-and-runtime",
     "model-delegation-contract",
     "modes-and-outputs",
+    "neural-chain-queue",
+    "observations",
     "onboarding-flow",
+    "orchestrated-execution",
+    "outstanding-work",
     "package-contract",
-    "pair-execution",
+    "parallel-sessions",
+    "performance",
     "persona-grounding",
     "phase-loop",
     "pilot-gate",
+    "plan-contract",
     "platform-architecture",
     "play-service-protocol",
     "port-management",
@@ -172,16 +246,18 @@
     "research-loop",
     "research-loop",
     "research-loop",
-    "research-mode",
     "review-authority",
     "review-contract-and-findings",
     "review-surface-fallback",
     "routing-matrix",
+    "runtime-agents",
     "runtime-application",
     "runtime-handoffs",
     "runtime-storage",
     "schema",
-    "scout-fallback",
+    "scope-drift",
+    "scout",
+    "security-findings",
     "session-operations",
     "simple-plan-lane",
     "site-delivery",
@@ -198,8 +274,8 @@
     "stack-conventions",
     "state-diagnostics",
     "strategy-and-delivery",
-    "token-contract",
     "trait-and-method-analysis",
+    "troubleshooting",
     "verification-config",
     "verify-artifact-gates",
     "visual-effects",
@@ -229,9 +305,8 @@
     "squad-driver-pattern",
     "status-flow-drag-and-drop",
     "visual-exploration-contract",
-    "analyst",
+    "aioson-spec-driven",
     "approval-gates",
-    "architect",
     "architecture",
     "artifact-map",
     "briefing-expansion-scout",
@@ -242,7 +317,6 @@
     "delivery-assurance",
     "design-hybrid-forge",
     "dev",
-    "deyvin",
     "external-source-ingestion",
     "extraction-contract",
     "framing",
@@ -253,7 +327,6 @@
     "output-contract",
     "pair-compatibility",
     "planner",
-    "pm",
     "product",
     "product-scope-expansion",
     "prompt-diagnostics",
@@ -268,21 +341,1039 @@
     "sheldon",
     "sheldon-expansion-audit",
     "simplify",
-    "SKILL",
     "specification",
     "ui-language",
     "variation-library"
   ],
   "misdeclared": [],
-  "total": 0,
+  "total": 57,
   "accepted_debt": 0,
   "baseline": null,
   "divergence": null,
   "by_severity": {
-    "HIGH": 0,
-    "MED": 0,
-    "LOW": 0
+    "HIGH": 48,
+    "MED": 7,
+    "LOW": 2
   },
-  "ok": true,
-  "findings": []
+  "ok": false,
+  "findings": [
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o banco nasce com os vocabulários prontos\" (reads as \"o\", \"com\", \"os\", \"vocabulários\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 69,
+      "token": "o banco nasce com os vocabulários prontos",
+      "scope": "file",
+      "snippet": "describe('o banco nasce com os vocabulários prontos', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|o banco nasce com os vocabulários prontos",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"semeia cinco vocabulários, e o primeiro é o de hoje\" (reads as \"vocabulários\", \"e\", \"o\", \"é\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 70,
+      "token": "semeia cinco vocabulários, e o primeiro é o de hoje",
+      "scope": "file",
+      "snippet": "it('semeia cinco vocabulários, e o primeiro é o de hoje', async () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|semeia cinco vocabulários, e o primeiro é o de hoje",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"nenhum vocabulário semeado usa termo de outro domínio\" (reads as \"nenhum\", \"vocabulário\", \"de\", \"outro\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 83,
+      "token": "nenhum vocabulário semeado usa termo de outro domínio",
+      "scope": "file",
+      "snippet": "it('nenhum vocabulário semeado usa termo de outro domínio', async () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|nenhum vocabulário semeado usa termo de outro domínio",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o NoteOn nasce apontando para o primeiro vocabulário\" (reads as \"o\", \"para\", \"vocabulário\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 91,
+      "token": "o NoteOn nasce apontando para o primeiro vocabulário",
+      "scope": "file",
+      "snippet": "it('o NoteOn nasce apontando para o primeiro vocabulário', async () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|o NoteOn nasce apontando para o primeiro vocabulário",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a estrutura chega com os vocabulários na mesma resposta\" (reads as \"com\", \"os\", \"vocabulários\", \"na\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 98,
+      "token": "a estrutura chega com os vocabulários na mesma resposta",
+      "scope": "file",
+      "snippet": "describe('a estrutura chega com os vocabulários na mesma resposta', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|a estrutura chega com os vocabulários na mesma resposta",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"GET /api/noteons/:id devolve o NoteOn, as linhas e os vocabulários\" (reads as \"devolve\", \"o\", \"e\", \"os\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/levelSchemes.test.ts",
+      "line": 99,
+      "token": "GET /api/noteons/:id devolve o NoteOn, as linhas e os vocabulários",
+      "scope": "file",
+      "snippet": "it('GET /api/noteons/:id devolve o NoteOn, as linhas e os vocabulários', async () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/levelSchemes.test.ts|GET /api/noteons/:id devolve o NoteOn, as linhas e os vocabulários",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-30 — o NoteOn sobe com banco próprio e vazio\" (reads as \"o\", \"sobe\", \"com\", \"próprio\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 32,
+      "token": "AC-noteon-30 — o NoteOn sobe com banco próprio e vazio",
+      "scope": "file",
+      "snippet": "describe('AC-noteon-30 — o NoteOn sobe com banco próprio e vazio', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|AC-noteon-30 — o NoteOn sobe com banco próprio e vazio",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"cria só as tabelas do produto e marca a versão do schema\" (reads as \"cria\", \"só\", \"e\", \"marca\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 33,
+      "token": "cria só as tabelas do produto e marca a versão do schema",
+      "scope": "file",
+      "snippet": "it('cria só as tabelas do produto e marca a versão do schema', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|cria só as tabelas do produto e marca a versão do schema",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o banco nasce sem nenhum NoteOn: nada é migrado de outro arquivo\" (reads as \"o\", \"sem\", \"nenhum\", \"nada\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 52,
+      "token": "o banco nasce sem nenhum NoteOn: nada é migrado de outro arquivo",
+      "scope": "file",
+      "snippet": "it('o banco nasce sem nenhum NoteOn: nada é migrado de outro arquivo', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|o banco nasce sem nenhum NoteOn: nada é migrado de outro arquivo",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o NoteOn gravado continua lá depois de fechar e reabrir o banco\" (reads as \"o\", \"continua\", \"lá\", \"depois\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 97,
+      "token": "o NoteOn gravado continua lá depois de fechar e reabrir o banco",
+      "scope": "file",
+      "snippet": "it('o NoteOn gravado continua lá depois de fechar e reabrir o banco', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|o NoteOn gravado continua lá depois de fechar e reabrir o banco",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"as linhas com estilo, descrição e mídia sobrevivem a reabrir o banco\" (reads as \"com\", \"descrição\", \"e\", \"mídia\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 116,
+      "token": "as linhas com estilo, descrição e mídia sobrevivem a reabrir o banco",
+      "scope": "file",
+      "snippet": "it('as linhas com estilo, descrição e mídia sobrevivem a reabrir o banco', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|as linhas com estilo, descrição e mídia sobrevivem a reabrir o banco",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"migrar de novo é idempotente e não reescreve o que já existe\" (reads as \"de\", \"é\", \"e\", \"não\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/api/persistence.test.ts",
+      "line": 148,
+      "token": "migrar de novo é idempotente e não reescreve o que já existe",
+      "scope": "file",
+      "snippet": "it('migrar de novo é idempotente e não reescreve o que já existe', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/api/persistence.test.ts|migrar de novo é idempotente e não reescreve o que já existe",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-01 — o NoteOn aberto mostra os dois modos e abre em Estrutura\" (reads as \"o\", \"mostra\", \"os\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 52,
+      "token": "AC-check-01 — o NoteOn aberto mostra os dois modos e abre em Estrutura",
+      "scope": "file",
+      "snippet": "test('AC-check-01 — o NoteOn aberto mostra os dois modos e abre em Estrutura', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-01 — o NoteOn aberto mostra os dois modos e abre em Estrutura",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-02 — trocar de modo não recarrega e não altera a estrutura\" (reads as \"de\", \"não\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 67,
+      "token": "AC-check-02 — trocar de modo não recarrega e não altera a estrutura",
+      "scope": "file",
+      "snippet": "test('AC-check-02 — trocar de modo não recarrega e não altera a estrutura', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-02 — trocar de modo não recarrega e não altera a estrutura",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-03 — o NoteOn reabre no modo em que foi deixado\" (reads as \"o\", \"em\", \"que\", \"foi\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 96,
+      "token": "AC-check-03 — o NoteOn reabre no modo em que foi deixado",
+      "scope": "file",
+      "snippet": "test('AC-check-03 — o NoteOn reabre no modo em que foi deixado', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-03 — o NoteOn reabre no modo em que foi deixado",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-04 — o modo Check não mostra controle de estrutura nem campo editável\" (reads as \"o\", \"não\", \"mostra\", \"de\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 115,
+      "token": "AC-check-04 — o modo Check não mostra controle de estrutura nem campo editável",
+      "scope": "file",
+      "snippet": "test('AC-check-04 — o modo Check não mostra controle de estrutura nem campo editável', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-04 — o modo Check não mostra controle de estrutura nem campo editável",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-05 — a linha continua mostrando número, recuo, descrição e mídia\" (reads as \"continua\", \"número\", \"descrição\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 145,
+      "token": "AC-check-05 — a linha continua mostrando número, recuo, descrição e mídia",
+      "scope": "file",
+      "snippet": "test('AC-check-05 — a linha continua mostrando número, recuo, descrição e mídia', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-05 — a linha continua mostrando número, recuo, descrição e mídia",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-check-06 — NoteOn sem linha nenhuma aponta para o modo Estrutura\" (reads as \"sem\", \"nenhuma\", \"para\", \"o\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/check.spec.ts",
+      "line": 170,
+      "token": "AC-check-06 — NoteOn sem linha nenhuma aponta para o modo Estrutura",
+      "scope": "file",
+      "snippet": "test('AC-check-06 — NoteOn sem linha nenhuma aponta para o modo Estrutura', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/check.spec.ts|AC-check-06 — NoteOn sem linha nenhuma aponta para o modo Estrutura",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a etiqueta do nível 0 abre o popover e troca o vocabulário do NoteOn\" (reads as \"nível\", \"abre\", \"o\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 106,
+      "token": "a etiqueta do nível 0 abre o popover e troca o vocabulário do NoteOn",
+      "scope": "file",
+      "snippet": "test('a etiqueta do nível 0 abre o popover e troca o vocabulário do NoteOn', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|a etiqueta do nível 0 abre o popover e troca o vocabulário do NoteOn",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a escolha é deste NoteOn: o vizinho continua no vocabulário dele\" (reads as \"é\", \"o\", \"continua\", \"vocabulário\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 143,
+      "token": "a escolha é deste NoteOn: o vizinho continua no vocabulário dele",
+      "scope": "file",
+      "snippet": "test('a escolha é deste NoteOn: o vizinho continua no vocabulário dele', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|a escolha é deste NoteOn: o vizinho continua no vocabulário dele",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o NoteOn novo herda o vocabulário do último mexido no workspace\" (reads as \"o\", \"vocabulário\", \"último\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 161,
+      "token": "o NoteOn novo herda o vocabulário do último mexido no workspace",
+      "scope": "file",
+      "snippet": "test('o NoteOn novo herda o vocabulário do último mexido no workspace', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|o NoteOn novo herda o vocabulário do último mexido no workspace",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o popover fecha ao clicar fora e ao apertar Esc, sem trocar nada\" (reads as \"o\", \"fecha\", \"ao\", \"fora\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 172,
+      "token": "o popover fecha ao clicar fora e ao apertar Esc, sem trocar nada",
+      "scope": "file",
+      "snippet": "test('o popover fecha ao clicar fora e ao apertar Esc, sem trocar nada', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|o popover fecha ao clicar fora e ao apertar Esc, sem trocar nada",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a etiqueta continua sendo etiqueta: a seta só aparece perto do ponteiro\" (reads as \"continua\", \"só\", \"aparece\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 187,
+      "token": "a etiqueta continua sendo etiqueta: a seta só aparece perto do ponteiro",
+      "scope": "file",
+      "snippet": "test('a etiqueta continua sendo etiqueta: a seta só aparece perto do ponteiro', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|a etiqueta continua sendo etiqueta: a seta só aparece perto do ponteiro",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o modo Check mostra o vocabulário escolhido, e ali ele não é editável\" (reads as \"o\", \"mostra\", \"vocabulário\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/levelVocabulary.spec.ts",
+      "line": 202,
+      "token": "o modo Check mostra o vocabulário escolhido, e ali ele não é editável",
+      "scope": "file",
+      "snippet": "test('o modo Check mostra o vocabulário escolhido, e ali ele não é editável', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/levelVocabulary.spec.ts|o modo Check mostra o vocabulário escolhido, e ali ele não é editável",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-19 — linha sem descrição não mostra campo nenhum até ser pedida\" (reads as \"sem\", \"descrição\", \"não\", \"mostra\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 18,
+      "token": "AC-noteon-19 — linha sem descrição não mostra campo nenhum até ser pedida",
+      "scope": "file",
+      "snippet": "test('AC-noteon-19 — linha sem descrição não mostra campo nenhum até ser pedida', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|AC-noteon-19 — linha sem descrição não mostra campo nenhum até ser pedida",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-20 — descrição gravada mostra o controle nomeado e começa escondida\" (reads as \"descrição\", \"mostra\", \"o\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 44,
+      "token": "AC-noteon-20 — descrição gravada mostra o controle nomeado e começa escondida",
+      "scope": "file",
+      "snippet": "test('AC-noteon-20 — descrição gravada mostra o controle nomeado e começa escondida', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|AC-noteon-20 — descrição gravada mostra o controle nomeado e começa escondida",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a descrição revelada abre para edição no duplo clique e fecha ao clicar fora\" (reads as \"descrição\", \"abre\", \"para\", \"edição\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 74,
+      "token": "a descrição revelada abre para edição no duplo clique e fecha ao clicar fora",
+      "scope": "file",
+      "snippet": "test('a descrição revelada abre para edição no duplo clique e fecha ao clicar fora', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|a descrição revelada abre para edição no duplo clique e fecha ao clicar fora",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o duplo clique é atalho: o botão nomeado abre o mesmo campo, e Esc fecha\" (reads as \"o\", \"é\", \"botão\", \"abre\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 108,
+      "token": "o duplo clique é atalho: o botão nomeado abre o mesmo campo, e Esc fecha",
+      "scope": "file",
+      "snippet": "test('o duplo clique é atalho: o botão nomeado abre o mesmo campo, e Esc fecha', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|o duplo clique é atalho: o botão nomeado abre o mesmo campo, e Esc fecha",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-21 — esconder e mostrar não alteram o que está gravado\" (reads as \"e\", \"não\", \"o\", \"que\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 131,
+      "token": "AC-noteon-21 — esconder e mostrar não alteram o que está gravado",
+      "scope": "file",
+      "snippet": "test('AC-noteon-21 — esconder e mostrar não alteram o que está gravado', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|AC-noteon-21 — esconder e mostrar não alteram o que está gravado",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-21 — apagar é ação nomeada, distinta de esconder, e passa pelo modal\" (reads as \"é\", \"ação\", \"de\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/note.spec.ts",
+      "line": 158,
+      "token": "AC-noteon-21 — apagar é ação nomeada, distinta de esconder, e passa pelo modal",
+      "scope": "file",
+      "snippet": "test('AC-noteon-21 — apagar é ação nomeada, distinta de esconder, e passa pelo modal', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/note.spec.ts|AC-noteon-21 — apagar é ação nomeada, distinta de esconder, e passa pelo modal",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-08 — a primeira linha nasce Módulo e a seguinte nasce irmã dela\" (reads as \"e\", \"irmã\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 53,
+      "token": "AC-noteon-08 — a primeira linha nasce Módulo e a seguinte nasce irmã dela",
+      "scope": "file",
+      "snippet": "test('AC-noteon-08 — a primeira linha nasce Módulo e a seguinte nasce irmã dela', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|AC-noteon-08 — a primeira linha nasce Módulo e a seguinte nasce irmã dela",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-08 — a linha nova herda o nível da irmã anterior\" (reads as \"o\", \"nível\", \"da\", \"irmã\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 64,
+      "token": "AC-noteon-08 — a linha nova herda o nível da irmã anterior",
+      "scope": "file",
+      "snippet": "test('AC-noteon-08 — a linha nova herda o nível da irmã anterior', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|AC-noteon-08 — a linha nova herda o nível da irmã anterior",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o + da linha escreve logo abaixo dela, no mesmo nível, sem descer até o fim\" (reads as \"o\", \"da\", \"mesmo\", \"nível\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 75,
+      "token": "o + da linha escreve logo abaixo dela, no mesmo nível, sem descer até o fim",
+      "scope": "file",
+      "snippet": "test('o + da linha escreve logo abaixo dela, no mesmo nível, sem descer até o fim', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|o + da linha escreve logo abaixo dela, no mesmo nível, sem descer até o fim",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o + da linha nomeia a ação e some no teto de 300 linhas\" (reads as \"o\", \"da\", \"ação\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 112,
+      "token": "o + da linha nomeia a ação e some no teto de 300 linhas",
+      "scope": "file",
+      "snippet": "test('o + da linha nomeia a ação e some no teto de 300 linhas', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|o + da linha nomeia a ação e some no teto de 300 linhas",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o teclado monta a estrutura: Enter escreve a irmã abaixo e Alt+seta muda o nível\" (reads as \"o\", \"irmã\", \"e\", \"muda\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 128,
+      "token": "o teclado monta a estrutura: Enter escreve a irmã abaixo e Alt+seta muda o nível",
+      "scope": "file",
+      "snippet": "test('o teclado monta a estrutura: Enter escreve a irmã abaixo e Alt+seta muda o nível', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|o teclado monta a estrutura: Enter escreve a irmã abaixo e Alt+seta muda o nível",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o Alt+seta leva a subárvore junto, como o botão\" (reads as \"o\", \"leva\", \"subárvore\", \"como\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/outline.spec.ts",
+      "line": 170,
+      "token": "o Alt+seta leva a subárvore junto, como o botão",
+      "scope": "file",
+      "snippet": "test('o Alt+seta leva a subárvore junto, como o botão', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/outline.spec.ts|o Alt+seta leva a subárvore junto, como o botão",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o catálogo abre num workspace padrão que já diz o que guarda\" (reads as \"o\", \"catálogo\", \"abre\", \"num\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 55,
+      "token": "o catálogo abre num workspace padrão que já diz o que guarda",
+      "scope": "file",
+      "snippet": "test('o catálogo abre num workspace padrão que já diz o que guarda', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|o catálogo abre num workspace padrão que já diz o que guarda",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"criar um workspace com título e descrição abre o catálogo dentro dele\" (reads as \"um\", \"com\", \"título\", \"e\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 74,
+      "token": "criar um workspace com título e descrição abre o catálogo dentro dele",
+      "scope": "file",
+      "snippet": "test('criar um workspace com título e descrição abre o catálogo dentro dele', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|criar um workspace com título e descrição abre o catálogo dentro dele",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"workspace sem descrição convida a escrever uma, em vez de ficar em branco\" (reads as \"sem\", \"descrição\", \"uma\", \"em\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 89,
+      "token": "workspace sem descrição convida a escrever uma, em vez de ficar em branco",
+      "scope": "file",
+      "snippet": "test('workspace sem descrição convida a escrever uma, em vez de ficar em branco', async ({",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|workspace sem descrição convida a escrever uma, em vez de ficar em branco",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"nome vazio é recusado no próprio campo, sem gravar\" (reads as \"é\", \"próprio\", \"sem\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 99,
+      "token": "nome vazio é recusado no próprio campo, sem gravar",
+      "scope": "file",
+      "snippet": "test('nome vazio é recusado no próprio campo, sem gravar', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|nome vazio é recusado no próprio campo, sem gravar",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"o NoteOn criado nasce no workspace aberto e não aparece no outro\" (reads as \"o\", \"e\", \"não\", \"aparece\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 112,
+      "token": "o NoteOn criado nasce no workspace aberto e não aparece no outro",
+      "scope": "file",
+      "snippet": "test('o NoteOn criado nasce no workspace aberto e não aparece no outro', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|o NoteOn criado nasce no workspace aberto e não aparece no outro",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"recarregar reabre no mesmo workspace: o lugar mora na rota\" (reads as \"mesmo\", \"o\", \"na\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/e2e/workspaces.spec.ts",
+      "line": 126,
+      "token": "recarregar reabre no mesmo workspace: o lugar mora na rota",
+      "scope": "file",
+      "snippet": "test('recarregar reabre no mesmo workspace: o lugar mora na rota', async ({ page }) => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/e2e/workspaces.spec.ts|recarregar reabre no mesmo workspace: o lugar mora na rota",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"a subárvore é o trecho contíguo seguinte de nível maior\" (reads as \"subárvore\", \"é\", \"o\", \"contíguo\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 52,
+      "token": "a subárvore é o trecho contíguo seguinte de nível maior",
+      "scope": "file",
+      "snippet": "describe('a subárvore é o trecho contíguo seguinte de nível maior', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|a subárvore é o trecho contíguo seguinte de nível maior",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"subtreeEnd para no primeiro irmão, não no fim da lista\" (reads as \"para\", \"irmão\", \"não\", \"da\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 53,
+      "token": "subtreeEnd para no primeiro irmão, não no fim da lista",
+      "scope": "file",
+      "snippet": "it('subtreeEnd para no primeiro irmão, não no fim da lista', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|subtreeEnd para no primeiro irmão, não no fim da lista",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"descendantCount conta só o que desce junto\" (reads as \"só\", \"o\", \"que\", \"desce\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 60,
+      "token": "descendantCount conta só o que desce junto",
+      "scope": "file",
+      "snippet": "it('descendantCount conta só o que desce junto', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|descendantCount conta só o que desce junto",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"previousSiblingStart acha o irmão anterior, ou -1 no primeiro filho\" (reads as \"acha\", \"o\", \"irmão\", \"ou\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 66,
+      "token": "previousSiblingStart acha o irmão anterior, ou -1 no primeiro filho",
+      "scope": "file",
+      "snippet": "it('previousSiblingStart acha o irmão anterior, ou -1 no primeiro filho', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|previousSiblingStart acha o irmão anterior, ou -1 no primeiro filho",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"AC-noteon-09 — avançar e recuar levam a subárvore junto\" (reads as \"avançar\", \"e\", \"subárvore\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 74,
+      "token": "AC-noteon-09 — avançar e recuar levam a subárvore junto",
+      "scope": "file",
+      "snippet": "describe('AC-noteon-09 — avançar e recuar levam a subárvore junto', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|AC-noteon-09 — avançar e recuar levam a subárvore junto",
+      "baselined": false
+    },
+    {
+      "category": "NAMING_LANGUAGE",
+      "severity": "HIGH",
+      "message": "non-English test title \"avançar uma Aula leva os Detalhes dela para o nível de baixo\" (reads as \"avançar\", \"uma\", \"leva\", \"os\") — a test's title is its name: keep the AC id, state the behavior in English, quote UI copy as it ships — see .aioson/rules/source-code-language-convention.md",
+      "file": "tests/unit/outlineTree.test.ts",
+      "line": 75,
+      "token": "avançar uma Aula leva os Detalhes dela para o nível de baixo",
+      "scope": "file",
+      "snippet": "it('avançar uma Aula leva os Detalhes dela para o nível de baixo', () => {",
+      "authority": "binding",
+      "rule": "source-code-language-convention",
+      "checker": "source-code-language",
+      "declared_by": [
+        "source-code-language-convention"
+      ],
+      "key": "source-code-language-convention|NAMING_LANGUAGE|file:tests/unit/outlineTree.test.ts|avançar uma Aula leva os Detalhes dela para o nível de baixo",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`LevelNamePicker` has 80 logic lines (limit 60, lines 48-150) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/LevelNamePicker.tsx",
+      "line": 48,
+      "token": "LevelNamePicker",
+      "snippet": "export function LevelNamePicker({ name, line, onPick, onManage }: LevelNamePickerProps) {",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/LevelNamePicker.tsx|LevelNamePicker",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`LevelSchemesForm` has 133 logic lines (limit 60, lines 56-218) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/LevelSchemesForm.tsx",
+      "line": 56,
+      "token": "LevelSchemesForm",
+      "snippet": "export function LevelSchemesForm({",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/LevelSchemesForm.tsx|LevelSchemesForm",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`LineDescription` has 106 logic lines (limit 60, lines 42-182) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/LineDescription.tsx",
+      "line": 42,
+      "token": "LineDescription",
+      "snippet": "export function LineDescription({",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/LineDescription.tsx|LineDescription",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`OutlineLineComponent` has 212 logic lines (limit 60, lines 89-340) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/OutlineLine.tsx",
+      "line": 89,
+      "token": "OutlineLineComponent",
+      "snippet": "function OutlineLineComponent({",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/OutlineLine.tsx|OutlineLineComponent",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`OutlinePage` has 391 logic lines (limit 60, lines 78-601) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/OutlinePage.tsx",
+      "line": 78,
+      "token": "OutlinePage",
+      "snippet": "export function OutlinePage({ noteonId }: OutlinePageProps) {",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/OutlinePage.tsx|OutlinePage",
+      "baselined": false
+    },
+    {
+      "category": "FUNCTION_SIZE",
+      "severity": "MED",
+      "message": "`useOutlineAutosave` has 214 logic lines (limit 60, lines 83-426) — extract the steps it narrates into named functions",
+      "file": "src/features/outline/useOutlineAutosave.ts",
+      "line": 83,
+      "token": "useOutlineAutosave",
+      "snippet": "export function useOutlineAutosave(noteonId: string): OutlineAutosave {",
+      "authority": "advisory",
+      "rule": "code-size-limits",
+      "checker": "function-size",
+      "declared_by": [
+        "code-size-limits"
+      ],
+      "key": "code-size-limits|FUNCTION_SIZE|file:src/features/outline/useOutlineAutosave.ts|useOutlineAutosave",
+      "baselined": false
+    },
+    {
+      "category": "MODULE_FAN_OUT",
+      "severity": "MED",
+      "message": "imports 17 internal modules (limit 15) — this file orchestrates too much of the tree; group what it pulls in behind one boundary it owns, or split it by responsibility",
+      "file": "src/features/outline/OutlinePage.tsx",
+      "line": 1,
+      "token": "module-fan-out",
+      "snippet": "fan-out 17, fan-in 1: shared/checkRollup.ts, shared/checkTree.ts, shared/types.ts, shared/validation/outline.ts, src/core/api.ts, src/core/router.ts, …",
+      "authority": "advisory",
+      "rule": "coupling-limits",
+      "checker": "module-fan-out",
+      "declared_by": [
+        "coupling-limits"
+      ],
+      "key": "coupling-limits|MODULE_FAN_OUT|file:src/features/outline/OutlinePage.tsx|module-fan-out",
+      "baselined": false
+    },
+    {
+      "category": "DUPLICATE_DECLARATION",
+      "severity": "LOW",
+      "message": "`nowIso` has the same body in 3 other file(s): server/src/services/noteonService.ts:37, server/src/services/outlineService.ts:17, server/src/services/workspaceService.ts:15 — import one of them instead of keeping another copy",
+      "file": "server/src/services/levelSchemeService.ts",
+      "line": 15,
+      "token": "nowIso",
+      "snippet": "const nowIso = () => new Date().toISOString();",
+      "authority": "advisory",
+      "rule": "duplicate-declarations",
+      "checker": "duplicate-declaration",
+      "declared_by": [
+        "duplicate-declarations"
+      ],
+      "key": "duplicate-declarations|DUPLICATE_DECLARATION|file:server/src/services/levelSchemeService.ts|nowIso",
+      "baselined": false
+    },
+    {
+      "category": "DUPLICATE_DECLARATION",
+      "severity": "LOW",
+      "message": "`nowIso` has the same body in 3 other file(s): server/src/services/levelSchemeService.ts:15, server/src/services/outlineService.ts:17, server/src/services/workspaceService.ts:15 — import one of them instead of keeping another copy",
+      "file": "server/src/services/noteonService.ts",
+      "line": 37,
+      "token": "nowIso",
+      "snippet": "const nowIso = () => new Date().toISOString();",
+      "authority": "advisory",
+      "rule": "duplicate-declarations",
+      "checker": "duplicate-declaration",
+      "declared_by": [
+        "duplicate-declarations"
+      ],
+      "key": "duplicate-declarations|DUPLICATE_DECLARATION|file:server/src/services/noteonService.ts|nowIso",
+      "baselined": false
+    }
+  ],
+  "exitCode": 1
 }
