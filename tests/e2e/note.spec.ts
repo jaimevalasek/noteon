@@ -5,6 +5,10 @@ import { createNoteOn, seedOutline } from './helpers';
 /**
  * A descrição da linha na tela real: só existe onde foi pedida, começa
  * escondida quando já está gravada, e esconder nunca é apagar.
+ *
+ * Revelada, ela é texto lido num card. O campo aparece quando o autor diz que
+ * vai escrever — duplo clique no card, ou o botão nomeado ao lado — e some
+ * quando ele clica fora.
  */
 
 async function waitSaved(page: Page) {
@@ -52,15 +56,76 @@ test('AC-noteon-20 — descrição gravada mostra o controle nomeado e começa e
   await expect(toggle).toHaveText('mostrar descrição');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
-  // Começa escondida: o texto gravado não está na tela.
+  // Começa escondida: nem o card nem o campo estão na tela.
+  await expect(page.locator('.cartao-descricao')).toHaveCount(0);
   await expect(page.locator('.campo-descricao')).toHaveCount(0);
 
   await toggle.click();
   await expect(toggle).toHaveText('esconder descrição');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.campo-descricao')).toHaveValue(
+
+  // Revelar mostra o texto lido, não um formulário aberto no meio da estrutura.
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText(
     'O que o aluno precisa saber antes'
   );
+  await expect(page.locator('.campo-descricao')).toHaveCount(0);
+});
+
+test('a descrição revelada abre para edição no duplo clique e fecha ao clicar fora', async ({
+  page
+}) => {
+  const id = await createNoteOn(page, 'Descrição: card e campo');
+  await seedOutline(page, id, [
+    { title: 'Fundamentos', depth: 0, description: 'Texto que se lê antes de editar' },
+    { title: 'Aula 1', depth: 1 }
+  ]);
+  await page.reload();
+
+  await page.getByTestId('alternar-descricao-1').click();
+  const card = page.getByTestId('cartao-descricao-1');
+  await expect(card).toBeVisible();
+
+  // Duplo clique troca o card pelo campo, já com o cursor dentro e o texto lá.
+  await card.dblclick();
+  const field = page.locator('.campo-descricao');
+  await expect(field).toHaveValue('Texto que se lê antes de editar');
+  await expect(field).toBeFocused();
+  await expect(card).toHaveCount(0);
+
+  // O que foi digitado grava, e clicar fora devolve o card com o texto novo.
+  await field.fill('Texto reescrito no campo');
+  await waitSaved(page);
+  await page.getByTestId('linha-2').locator('.titulo-linha').click();
+  await expect(page.locator('.campo-descricao')).toHaveCount(0);
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText('Texto reescrito no campo');
+
+  // E sobrevive a recarregar, começando escondida de novo.
+  await page.reload();
+  await page.getByTestId('alternar-descricao-1').click();
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText('Texto reescrito no campo');
+});
+
+test('o duplo clique é atalho: o botão nomeado abre o mesmo campo, e Esc fecha', async ({
+  page
+}) => {
+  const id = await createNoteOn(page, 'Descrição: editar é ação nomeada');
+  await seedOutline(page, id, [{ title: 'Fundamentos', depth: 0, description: 'Texto gravado' }]);
+  await page.reload();
+
+  await page.getByTestId('alternar-descricao-1').click();
+
+  // A ação é nomeada em texto, não só no gesto do mouse (AC-noteon-20).
+  const edit = page.getByTestId('editar-descricao-1');
+  await expect(edit).toHaveText('editar descrição');
+  await edit.click();
+  await expect(page.locator('.campo-descricao')).toBeFocused();
+  // Com o campo aberto, o botão de editar sai: não há o que abrir duas vezes.
+  await expect(page.getByTestId('editar-descricao-1')).toHaveCount(0);
+
+  // `Esc` fecha o campo e devolve o card, sem tocar no que está gravado.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.campo-descricao')).toHaveCount(0);
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText('Texto gravado');
 });
 
 test('AC-noteon-21 — esconder e mostrar não alteram o que está gravado', async ({ page }) => {
@@ -72,11 +137,12 @@ test('AC-noteon-21 — esconder e mostrar não alteram o que está gravado', asy
   await page.locator('.campo-descricao').fill('Texto que precisa sobreviver a esconder');
   await waitSaved(page);
 
-  // Esconder, mostrar de novo: o texto continua igual.
+  // Esconder, mostrar de novo: o texto continua igual, agora lido no card.
   await page.getByTestId('alternar-descricao-1').click();
+  await expect(page.locator('.cartao-descricao')).toHaveCount(0);
   await expect(page.locator('.campo-descricao')).toHaveCount(0);
   await page.getByTestId('alternar-descricao-1').click();
-  await expect(page.locator('.campo-descricao')).toHaveValue(
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText(
     'Texto que precisa sobreviver a esconder'
   );
 
@@ -84,7 +150,7 @@ test('AC-noteon-21 — esconder e mostrar não alteram o que está gravado', asy
   await page.reload();
   await expect(page.getByTestId('alternar-descricao-1')).toHaveText('mostrar descrição');
   await page.getByTestId('alternar-descricao-1').click();
-  await expect(page.locator('.campo-descricao')).toHaveValue(
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText(
     'Texto que precisa sobreviver a esconder'
   );
 });
@@ -111,7 +177,7 @@ test('AC-noteon-21 — apagar é ação nomeada, distinta de esconder, e passa p
   // Esc cancela e o texto continua lá.
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
-  await expect(page.locator('.campo-descricao')).toHaveValue('Texto a apagar');
+  await expect(page.getByTestId('cartao-descricao-1')).toHaveText('Texto a apagar');
 
   await page.getByTestId('apagar-descricao-1').click();
   await page.getByTestId('modal').getByRole('button', { name: 'Apagar descrição' }).click();
@@ -156,7 +222,7 @@ test('AC-noteon-31 — a revelação não anima com prefers-reduced-motion', asy
   await page.reload();
 
   await page.getByTestId('alternar-descricao-1').click();
-  const field = page.locator('.campo-descricao');
+  const field = page.getByTestId('cartao-descricao-1');
   await expect(field).toBeVisible();
 
   // Nenhuma transição nem animação sobrevive ao bloco de reduced-motion.

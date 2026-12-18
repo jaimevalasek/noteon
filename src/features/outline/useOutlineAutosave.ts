@@ -28,6 +28,8 @@ export interface OutlineAutosave {
   patchNode(nodeId: string, changes: NodeContentPatch): void;
   /** Modo de leitura do NoteOn, pintado na hora e gravado em seguida. */
   setViewMode(viewMode: ViewMode): void;
+  /** Vocabulário dos níveis do NoteOn, pintado na hora e gravado em seguida. */
+  setLevelScheme(levelSchemeId: string): void;
   /** Marcação da linha e de toda a subárvore dela, numa gravação só. */
   setChecked(nodeId: string, checked: boolean): void;
 }
@@ -180,6 +182,37 @@ export function useOutlineAutosave(noteonId: string): OutlineAutosave {
   );
 
   /**
+   * Troca o vocabulário dos níveis. Pinta na hora e grava em seguida, pelo mesmo
+   * desenho de `setViewMode`: os nomes já estão carregados na tela, então
+   * esperar a resposta só somaria latência a uma escolha que não escreve
+   * conteúdo nenhum.
+   */
+  const setLevelScheme = useCallback(
+    (levelSchemeId: string) => {
+      const { noteon, nodes } = useOpenNoteOn.getState();
+      if (!noteon || noteon.levelSchemeId === levelSchemeId) return;
+
+      const previous = noteon.levelSchemeId;
+      applyOutline({ noteon: { ...noteon, levelSchemeId }, nodes });
+
+      void enqueue(
+        COPY.levels.pickAction,
+        () =>
+          api.patch<NoteOnPayload>(`/api/noteons/${noteonId}/level-scheme`, { levelSchemeId }),
+        () => {
+          const current = useOpenNoteOn.getState();
+          if (!current.noteon) return;
+          applyOutline({
+            noteon: { ...current.noteon, levelSchemeId: previous },
+            nodes: current.nodes
+          });
+        }
+      );
+    },
+    [applyOutline, enqueue, noteonId]
+  );
+
+  /**
    * Marca ou desmarca a linha e toda a subárvore dela. A subárvore é resolvida
    * aqui só para pintar; quem a grava é o servidor, numa requisição só
    * (RULE-check-03).
@@ -226,5 +259,5 @@ export function useOutlineAutosave(noteonId: string): OutlineAutosave {
   // Sair da página não pode engolir a última tecla digitada.
   useEffect(() => flushPatches, [flushPatches]);
 
-  return { saving, error, applyStructure, patchNode, setViewMode, setChecked };
+  return { saving, error, applyStructure, patchNode, setViewMode, setLevelScheme, setChecked };
 }

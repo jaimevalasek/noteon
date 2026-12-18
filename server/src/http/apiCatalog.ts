@@ -115,7 +115,8 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
   {
     path: '/api/noteons/:id',
     method: 'GET',
-    description: 'Devolve o NoteOn com a estrutura dele, na ordem de leitura.',
+    description:
+      'Devolve o NoteOn com a estrutura dele, na ordem de leitura, e todos os vocabulários de nível com a contagem de uso de cada um.',
     params: [pathParam('id', 'Id do NoteOn.')],
     auth: false
   },
@@ -176,6 +177,17 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     auth: false
   },
   {
+    path: '/api/noteons/:id/level-scheme',
+    method: 'PATCH',
+    description:
+      'Troca o vocabulário dos níveis do NoteOn e devolve o NoteOn com a estrutura dele. Não altera a data de atualização: escolher como esta estrutura chama os níveis dela é decidir como ela se lê, não editar o curso.',
+    params: [
+      pathParam('id', 'Id do NoteOn.'),
+      bodyParam('levelSchemeId', true, 'Id do vocabulário de níveis.')
+    ],
+    auth: false
+  },
+  {
     path: '/api/noteons/:id/outline',
     method: 'PUT',
     description:
@@ -219,6 +231,35 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
         'Os dois níveis, cada um com `level` (1 ou 2), `label` de 1 a 24 caracteres e `color` entre gold, green, sky, lilac e smoke.'
       )
     ],
+    auth: false
+  },
+  {
+    path: '/api/level-schemes',
+    method: 'POST',
+    description:
+      'Cria um vocabulário de níveis e devolve a lista inteira já recontada. Um vocabulário nomeia os três níveis da estrutura de uma vez: Módulo/Item/Subitem para curso, Capítulo/Seção/Tópico para livro, e assim por diante.',
+    params: [
+      bodyParam('names', true, 'Os três nomes, do nível 0 ao 2, de 1 a 10 caracteres cada e diferentes entre si.')
+    ],
+    auth: false
+  },
+  {
+    path: '/api/level-schemes/:id',
+    method: 'PATCH',
+    description:
+      'Renomeia os três níveis do vocabulário e devolve a lista. A mudança alcança todo NoteOn que o usa: o NoteOn guarda o id, nunca o texto.',
+    params: [
+      pathParam('id', 'Id do vocabulário.'),
+      bodyParam('names', true, 'Os três nomes, do nível 0 ao 2, de 1 a 10 caracteres cada e diferentes entre si.')
+    ],
+    auth: false
+  },
+  {
+    path: '/api/level-schemes/:id',
+    method: 'DELETE',
+    description:
+      'Apaga o vocabulário e devolve a lista. Recusa com 409 quando algum NoteOn ainda o usa (level_scheme_in_use) ou quando é o último (level_scheme_last_one): nenhum NoteOn fica sem nome de nível.',
+    params: [pathParam('id', 'Id do vocabulário.')],
     auth: false
   },
   {

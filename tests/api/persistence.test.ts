@@ -11,6 +11,7 @@ import {
 } from '../../server/src/db/migrations.js';
 import { insertNoteOn, listNoteOns } from '../../server/src/repositories/noteonRepository.js';
 import { firstWorkspaceId } from '../../server/src/repositories/workspaceRepository.js';
+import { firstSchemeId } from '../../server/src/repositories/levelSchemeRepository.js';
 import { listOutline } from '../../server/src/repositories/outlineRepository.js';
 import { listTiers } from '../../server/src/repositories/highlightRepository.js';
 
@@ -66,6 +67,14 @@ function home(db: ReturnType<typeof openDatabase>): string {
 }
 
 /**
+ * O vocabulário padrão que a migração 6 semeia. Todo NoteOn aponta para um,
+ * pelo mesmo motivo do workspace acima.
+ */
+function defaultLevelSchemeId(db: ReturnType<typeof openDatabase>): string {
+  return firstSchemeId(db) ?? '';
+}
+
+/**
  * Grava um NoteOn como a versão histórica do schema o gravava — sem as colunas
  * que as migrações seguintes acrescentam. Usar o repositório de hoje para semear
  * um banco antigo escreveria `workspace_id` numa tabela que ainda não o tem.
@@ -91,7 +100,7 @@ describe('AC-noteon-06 — os dados vivem em disco', () => {
     runMigrations(first, file);
     const created = insertNoteOn(
       first,
-      { title: 'Curso de React', coverPath: 'capa.png', workspaceId: home(first) },
+      { title: 'Curso de React', coverPath: 'capa.png', workspaceId: home(first), levelSchemeId: defaultLevelSchemeId(first) },
       new Date().toISOString()
     );
     first.close();
@@ -110,7 +119,7 @@ describe('AC-noteon-06 — os dados vivem em disco', () => {
     runMigrations(first, file);
     const noteon = insertNoteOn(
       first,
-      { title: 'Curso completo', coverPath: '', workspaceId: home(first) },
+      { title: 'Curso completo', coverPath: '', workspaceId: home(first), levelSchemeId: defaultLevelSchemeId(first) },
       new Date().toISOString()
     );
     first.run(
@@ -140,7 +149,7 @@ describe('AC-noteon-06 — os dados vivem em disco', () => {
     const file = temporaryDatabaseFile();
     const db = openDatabase(file);
     runMigrations(db, file);
-    insertNoteOn(db, { title: 'Curso #2', coverPath: '', workspaceId: home(db) }, new Date().toISOString());
+    insertNoteOn(db, { title: 'Curso #2', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) }, new Date().toISOString());
 
     const version = runMigrations(db, file);
     expect(version).toBe(LATEST_VERSION);
@@ -170,7 +179,7 @@ describe('invariantes da estrutura guardadas pelo próprio banco', () => {
     runMigrations(db, file);
     const noteon = insertNoteOn(
       db,
-      { title: 'Curso', coverPath: '', workspaceId: home(db) },
+      { title: 'Curso', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) },
       new Date().toISOString()
     );
 
@@ -190,7 +199,7 @@ describe('invariantes da estrutura guardadas pelo próprio banco', () => {
     runMigrations(db, file);
     const noteon = insertNoteOn(
       db,
-      { title: 'Curso', coverPath: '', workspaceId: home(db) },
+      { title: 'Curso', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) },
       new Date().toISOString()
     );
 
@@ -210,7 +219,7 @@ describe('invariantes da estrutura guardadas pelo próprio banco', () => {
     runMigrations(db, file);
     const noteon = insertNoteOn(
       db,
-      { title: 'Curso', coverPath: '', workspaceId: home(db) },
+      { title: 'Curso', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) },
       new Date().toISOString()
     );
     db.run(
@@ -283,7 +292,7 @@ describe('AC-highlight-16 — a migração do destaque é aditiva sobre banco co
     runMigrations(db, file);
     insertNoteOn(
       db,
-      { title: 'Curso que sobrevive à reaplicação', coverPath: '', workspaceId: home(db) },
+      { title: 'Curso que sobrevive à reaplicação', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) },
       '2026-08-03T10:00:00.000Z'
     );
 
@@ -383,7 +392,7 @@ describe('AC-check-25 — a migração do modo Check é aditiva sobre banco com 
     runMigrations(db, file);
     insertNoteOn(
       db,
-      { title: 'Curso que sobrevive', coverPath: '', workspaceId: home(db) },
+      { title: 'Curso que sobrevive', coverPath: '', workspaceId: home(db), levelSchemeId: defaultLevelSchemeId(db) },
       '2026-08-21T10:00:00.000Z'
     );
 

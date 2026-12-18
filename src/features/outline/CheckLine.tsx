@@ -20,6 +20,8 @@ export interface CheckLineProps {
   index: number;
   /** Número de leitura da linha: `2` para Item, `2.1` para Subitem. */
   number: string;
+  /** Nome de cada nível neste NoteOn, indexado por `depth`. */
+  levelNames: readonly string[];
   /**
    * O que a caixa mostra, ou `null` quando esta linha não tem caixa — linha sem
    * título, descrição e mídia não é trabalho e não se marca (RULE-check-14).
@@ -52,9 +54,11 @@ const GLYPH: Record<CheckState, string> = {
  *
  * Memoizada e com chave no id persistido, como `OutlineLine`.
  */
-function CheckLineComponent({ node, index, number, state, actions }: CheckLineProps) {
+function CheckLineComponent({ node, index, number, levelNames, state, actions }: CheckLineProps) {
   const line = index + 1;
-  const levelName = LEVEL_NAMES[node.depth] ?? LEVEL_NAMES[0];
+  // Aqui o nome é texto, não controle: quem acompanha não está escrevendo, e
+  // trocar o vocabulário é edição da estrutura (RULE-check-05).
+  const levelName = levelNames[node.depth] ?? levelNames[0] ?? LEVEL_NAMES[0];
   const hasDescription = node.description.trim() !== '';
   const hasMedia = node.mediaUrl.trim() !== '';
 

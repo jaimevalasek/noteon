@@ -59,6 +59,15 @@ noteonRoutes.patch('/noteons/:id/workspace', (request, response) => {
   response.json(noteonService.moveToWorkspace(db(), request.params.id, request.body));
 });
 
+/**
+ * Vocabulário dos níveis do NoteOn. Rota própria pelo mesmo motivo do destaque,
+ * do modo e do workspace: o `PATCH` de renomear exige `title`, e escolher o
+ * vocabulário por ele obrigaria o cliente a reenviar nome e capa.
+ */
+noteonRoutes.patch('/noteons/:id/level-scheme', (request, response) => {
+  response.json(noteonService.setLevelScheme(db(), request.params.id, request.body));
+});
+
 /** Ações estruturais: criar, remover, avançar, recuar e mover uma linha. */
 noteonRoutes.put('/noteons/:id/outline', (request, response) => {
   response.json(outlineService.replaceOutline(db(), request.params.id, request.body));

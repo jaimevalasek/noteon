@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError } from '../../core/api';
+import { ApiError, api } from '../../core/api';
 import { goBack, navigate, routes } from '../../core/router';
 import { COPY, LEVEL_NAMES } from '../../core/vocabulary';
 import { useOpenNoteOn } from '../../core/store';
 import { ErrorBanner } from '../../ui/ErrorBanner';
 import { LoadingSkeleton } from '../../ui/LoadingSkeleton';
 import { Modal } from '../../ui/Modal';
+import { LevelSchemesForm } from './LevelSchemesForm';
 import { OutlineLine } from './OutlineLine';
 import type { OutlineLineActions } from './OutlineLine';
 import { CheckLine } from './CheckLine';
@@ -29,7 +30,7 @@ import { OUTLINE_MAX_NODES } from '../../../shared/validation/outline';
 import { checkStates, markedBelow, workBelow } from '../../../shared/checkRollup';
 import { checkProgress } from '../../../shared/checkTree';
 import { VIEW_MODES } from '../../../shared/types';
-import type { OutlineNode, ViewMode } from '../../../shared/types';
+import type { LevelSchemeSummary, OutlineNode, ViewMode } from '../../../shared/types';
 import './outline.css';
 
 interface OutlinePageProps {
@@ -76,6 +77,9 @@ function focusLine(line: number): void {
 export function OutlinePage({ noteonId }: OutlinePageProps) {
   const noteon = useOpenNoteOn((state) => state.noteon);
   const nodes = useOpenNoteOn((state) => state.nodes);
+  const schemes = useOpenNoteOn((state) => state.schemes);
+  const activeSchemeId = useOpenNoteOn((state) => state.noteon?.levelSchemeId ?? '');
+  const setSchemes = useOpenNoteOn((state) => state.setSchemes);
   const status = useOpenNoteOn((state) => state.status);
   const error = useOpenNoteOn((state) => state.error);
   const open = useOpenNoteOn((state) => state.open);
@@ -87,9 +91,18 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
     applyStructure,
     patchNode,
     setViewMode,
+    setLevelScheme,
     setChecked
   } = useOutlineAutosave(noteonId);
   const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
+  /**
+   * A área de gerenciamento e a confirmação de apagar são irmãs, nunca aninhadas:
+   * apagar troca um modal pelo outro e volta — modal dentro de modal prende o
+   * foco em dois lugares ao mesmo tempo.
+   */
+  const [schemesOpen, setSchemesOpen] = useState(false);
+  const [confirmSchemeRemove, setConfirmSchemeRemove] = useState<LevelSchemeSummary | null>(null);
+  const [schemeError, setSchemeError] = useState<unknown>(null);
   const [confirmDeleteDescription, setConfirmDeleteDescription] = useState<number | null>(null);
   /** Linha cuja desmarcação está esperando confirmação, por índice na lista. */
   const [confirmUncheck, setConfirmUncheck] = useState<number | null>(null);
@@ -171,6 +184,8 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
         if (isEmptyLine(current(), index)) removeLine(index);
         else setConfirmRemove(index);
       },
+      onLevelSchemePick: (levelSchemeId) => setLevelScheme(levelSchemeId),
+      onManageLevelSchemes: () => setSchemesOpen(true),
       onDescriptionToggle: (nodeId, shouldOpen) =>
         setOpenDescriptions((revealed) => {
           const next = new Set(revealed);
@@ -191,7 +206,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
       onMediaChange: (nodeId, mediaUrl) => patchNode(nodeId, { mediaUrl }),
       onMediaOpen: (nodeId) => setPlaying(nodeId)
     };
-  }, [applyStructure, patchNode, removeLine]);
+  }, [applyStructure, patchNode, removeLine, setLevelScheme]);
 
   /**
    * As ações do modo Check, no mesmo desenho estável das da estrutura: elas leem
@@ -235,6 +250,40 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
     await applyStructure([newLine(0)]);
     focusLine(1);
   }, [applyStructure]);
+
+  /**
+   * Como **este** NoteOn chama os três níveis. Resolvido uma vez por render da
+   * página, e não por linha: com 300 linhas, procurar o vocabulário dentro de
+   * cada uma seria 300 buscas na mesma lista.
+   *
+   * A identidade do array importa: ela desce para toda linha memoizada, e
+   * `adoptSchemes` no store é o que a mantém estável entre gravações
+   * (AC-noteon-37). Vocabulário desconhecido cai no primeiro, e lista vazia
+   * (primeiro render, antes da resposta) cai no padrão do produto.
+   */
+  const levelNames = useMemo<readonly string[]>(() => {
+    const chosen = schemes.find((scheme) => scheme.id === activeSchemeId);
+    return chosen?.names ?? schemes[0]?.names ?? LEVEL_NAMES;
+  }, [schemes, activeSchemeId]);
+
+  const removeScheme = useCallback(
+    async (scheme: LevelSchemeSummary) => {
+      setSchemeError(null);
+      try {
+        const payload = await api.delete<{ schemes: LevelSchemeSummary[] }>(
+          `/api/level-schemes/${scheme.id}`
+        );
+        setSchemes(payload.schemes);
+      } catch (failure) {
+        setSchemeError(failure);
+      }
+      setConfirmSchemeRemove(null);
+      // Volta para a área de gerenciamento: quem apagou um vocabulário estava no
+      // meio de organizá-los, não saindo da tela.
+      setSchemesOpen(true);
+    },
+    [setSchemes]
+  );
 
   if (status === 'error') {
     // Rota que aponta para um NoteOn apagado é caso nomeado, não tela em branco.
@@ -348,6 +397,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
                 node={node}
                 index={index}
                 number={numbers[index]}
+                levelNames={levelNames}
                 state={states[index]}
                 actions={checkActions}
               />
@@ -358,7 +408,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
           // modo Estrutura, e nenhuma caixa nem contador aparece (BR-check-11).
           <div className="vazio" data-testid="estado-vazio-check">
             <h2>{COPY.check.emptyTitle}</h2>
-            <p>{COPY.check.emptyBody}</p>
+            <p>{COPY.check.emptyBody(levelNames[0])}</p>
             <button
               type="button"
               className="btn btn-primary"
@@ -378,6 +428,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
                 node={node}
                 index={index}
                 number={numbers[index]}
+                levelNames={levelNames}
                 canIndent={canIndent(nodes, index)}
                 canOutdent={canOutdent(nodes, index)}
                 canMoveUp={canMoveUp(nodes, index)}
@@ -408,14 +459,14 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
       ) : (
         <div className="vazio" data-testid="estado-vazio-estrutura">
           <h2>{COPY.outline.emptyTitle}</h2>
-          <p>{COPY.outline.emptyBody}</p>
+          <p>{COPY.outline.emptyBody(levelNames)}</p>
           <button
             type="button"
             className="btn btn-primary"
             data-testid="escrever-primeiro-modulo"
             onClick={() => void addFirstLine()}
           >
-            {COPY.outline.createFirst}
+            {COPY.outline.createFirst(levelNames[0])}
           </button>
         </div>
       )}
@@ -425,7 +476,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
       {uncheckTarget && confirmUncheck !== null ? (
         <Modal
           title={COPY.check.uncheckTitle(
-            LEVEL_NAMES[uncheckTarget.depth] ?? LEVEL_NAMES[0],
+            levelNames[uncheckTarget.depth] ?? levelNames[0],
             uncheckTarget.title.trim()
           )}
           consequence={COPY.check.uncheckConsequence(
@@ -447,7 +498,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
       {removeTarget && confirmRemove !== null ? (
         <Modal
           title={COPY.outline.removeTitle(
-            LEVEL_NAMES[removeTarget.depth] ?? LEVEL_NAMES[0],
+            levelNames[removeTarget.depth] ?? levelNames[0],
             removeTarget.title
           )}
           consequence={COPY.outline.removeConsequence(descendantCount(nodes, confirmRemove))}
@@ -468,7 +519,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
       {descriptionTarget && confirmDeleteDescription !== null ? (
         <Modal
           title={COPY.outline.deleteDescriptionTitle(
-            LEVEL_NAMES[descriptionTarget.depth] ?? LEVEL_NAMES[0],
+            levelNames[descriptionTarget.depth] ?? levelNames[0],
             numbers[confirmDeleteDescription]
           )}
           consequence={COPY.outline.deleteDescriptionConsequence}
@@ -484,6 +535,51 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
         />
       ) : null}
 
+      {/* Onde os vocabulários se gerenciam. Chega pelo popover da própria
+          etiqueta, que é onde o autor percebe que falta um nome. */}
+      {schemesOpen && !confirmSchemeRemove ? (
+        <LevelSchemesForm
+          schemes={schemes}
+          removeError={schemeError}
+          onSaved={setSchemes}
+          onRemove={(scheme) => {
+            setSchemesOpen(false);
+            setConfirmSchemeRemove(scheme);
+          }}
+          onDismiss={() => {
+            setSchemesOpen(false);
+            setSchemeError(null);
+          }}
+        />
+      ) : null}
+
+      {/* Apagar um vocabulário perde os três nomes, então passa pelo modal do
+          design system como toda exclusão do produto (RULE-noteon-07). */}
+      {confirmSchemeRemove ? (
+        <Modal
+          title={COPY.levels.removeTitle(confirmSchemeRemove.names)}
+          consequence={COPY.levels.removeConsequence}
+          onDismiss={() => {
+            setConfirmSchemeRemove(null);
+            setSchemesOpen(true);
+          }}
+          actions={[
+            { label: COPY.common.cancel },
+            {
+              label: COPY.levels.removeConfirm,
+              intent: 'danger',
+              // `keepOpen` porque quem devolve o autor à área de gerenciamento é
+              // `removeScheme`, **depois** de a exclusão voltar. Sem isto o
+              // modal fecharia primeiro, o formulário remontaria com a lista
+              // ainda antiga, e o vocabulário apagado continuaria na tela até a
+              // próxima abertura.
+              keepOpen: true,
+              onSelect: () => void removeScheme(confirmSchemeRemove)
+            }
+          ]}
+        />
+      ) : null}
+
       {/* A mídia toca por cima da estrutura, no modal do design system: `Esc` e
           clique fora fecham e devolvem o autor à mesma linha (AC-noteon-24). */}
       {playingTarget ? (
@@ -491,7 +587,7 @@ export function OutlinePage({ noteonId }: OutlinePageProps) {
           mediaUrl={playingTarget.mediaUrl}
           lineName={
             playingTarget.title.trim() ||
-            `${LEVEL_NAMES[playingTarget.depth] ?? LEVEL_NAMES[0]} ${numbers[playingIndex]}`
+            `${levelNames[playingTarget.depth] ?? levelNames[0]} ${numbers[playingIndex]}`
           }
           onClose={() => setPlaying(null)}
         />

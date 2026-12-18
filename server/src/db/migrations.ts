@@ -15,6 +15,26 @@ const DEFAULT_WORKSPACE_TITLE = 'Meus cursos';
 const DEFAULT_WORKSPACE_DESCRIPTION =
   'O espaço padrão do NoteOn. Renomeie, escreva o que ele guarda, ou crie outros ao lado.';
 
+/**
+ * Os vocabulários de nível que o app já traz prontos. O primeiro é o de hoje, e
+ * é para ele que todo NoteOn existente aponta ao migrar — o app não pode mudar
+ * de palavra sozinho na primeira abertura depois da atualização.
+ *
+ * "Pré-programado" quer dizer que já nasce pronto, não que é intocável: os cinco
+ * são renomeáveis e apagáveis pela mesma tela que cria os outros.
+ *
+ * O nome que seria natural para reunião fica de fora de propósito: ele está na
+ * lista de termos de outro domínio que não voltam a esta interface, em
+ * `FORBIDDEN_TERMS` de `src/core/vocabulary.ts` (AC-noteon-27).
+ */
+const SEEDED_LEVEL_SCHEMES: [string, string, string][] = [
+  ['Módulo', 'Item', 'Subitem'],
+  ['Capítulo', 'Seção', 'Tópico'],
+  ['Fase', 'Tarefa', 'Subtarefa'],
+  ['Tema', 'Pergunta', 'Nota'],
+  ['Parte', 'Assunto', 'Detalhe']
+];
+
 interface Migration {
   version: number;
   name: string;
@@ -222,6 +242,64 @@ MIGRATIONS.push({
   }
 });
 
+MIGRATIONS.push({
+  version: 6,
+  name: 'level-schemes',
+  /**
+   * Vocabulário dos níveis: a estrutura deixa de chamar o nível 0 de `Módulo`
+   * por constante e passa a chamá-lo pelo que o autor escolheu naquele NoteOn.
+   * Aditiva sobre banco com dados, pelo desenho das versões 2, 4 e 5.
+   *
+   * `noteons.level_scheme_id` nasce vazio — `ALTER TABLE ADD COLUMN NOT NULL` do
+   * SQLite exige um `DEFAULT` — e em seguida todo NoteOn que já existe é
+   * apontado para o primeiro vocabulário semeado, que é `Módulo · Item ·
+   * Subitem`. Sem esse passo a estrutura de quem já usava o app abriria sem
+   * nome de nível nenhum depois de migrar.
+   *
+   * A coluna não leva `REFERENCES` pelo mesmo motivo já documentado na migração
+   * 5: `ALTER TABLE` do SQLite não acrescenta chave estrangeira a tabela
+   * existente. A integridade mora em `levelSchemeService`, antes da escrita —
+   * escolher confere o vocabulário, e apagar só aceita vocabulário sem uso.
+   *
+   * Idempotente como as anteriores: a tabela usa `IF NOT EXISTS`, `addColumn`
+   * não repete a coluna, e os vocabulários só nascem quando não há nenhum.
+   */
+  apply(db) {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS level_schemes (
+        id         TEXT PRIMARY KEY,
+        -- Um nome por nível da estrutura: 0, 1 e 2. Não existe quarto nível.
+        level_0    TEXT NOT NULL,
+        level_1    TEXT NOT NULL,
+        level_2    TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+
+    addColumn(db, 'noteons', 'level_scheme_id', "TEXT NOT NULL DEFAULT ''");
+
+    const existing = db.get<{ total: number }>('SELECT COUNT(*) AS total FROM level_schemes');
+    if (!existing?.total) {
+      const now = new Date().toISOString();
+      for (const [level0, level1, level2] of SEEDED_LEVEL_SCHEMES) {
+        db.run(
+          `INSERT INTO level_schemes (id, level_0, level_1, level_2, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [randomUUID(), level0, level1, level2, now, now]
+        );
+      }
+    }
+
+    // Aponta quem já existia. `WHERE level_scheme_id = ''` alcança só os NoteOns
+    // que a coluna acabou de criar sem vocabulário.
+    const first = db.get<{ id: string }>('SELECT id FROM level_schemes ORDER BY created_at, rowid');
+    if (first) {
+      db.run("UPDATE noteons SET level_scheme_id = ? WHERE level_scheme_id = ''", [first.id]);
+    }
+  }
+});
+
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 /**
@@ -255,5 +333,6 @@ export const EXPECTED_TABLES = [
   'noteons',
   'outline_nodes',
   'highlight_tiers',
-  'workspaces'
+  'workspaces',
+  'level_schemes'
 ] as const;

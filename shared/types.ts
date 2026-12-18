@@ -65,6 +65,40 @@ export interface HighlightTier {
 }
 
 /**
+ * Quantos níveis a estrutura nomeia: os mesmos 0, 1 e 2 de `OutlineNode.depth`.
+ * Não existe quarto nível (RULE-noteon-03), então não existe quarto nome.
+ */
+export const LEVEL_COUNT = 3;
+
+/** Nome de cada nível, indexado por `depth`. */
+export type LevelNames = [string, string, string];
+
+/**
+ * O vocabulário dos níveis de um NoteOn: como esta estrutura chama o nível 0, o
+ * 1 e o 2.
+ *
+ * `Módulo` só se lê em curso. A mesma lista de cima para baixo serve um livro
+ * (`Capítulo · Seção · Tópico`), um projeto (`Fase · Tarefa · Subtarefa`) ou uma
+ * anotação qualquer, e é o nome que muda, não a estrutura. Os três andam juntos:
+ * trocar só o nível 0 deixaria `Capítulo → Item → Subitem`, que não se lê.
+ */
+export interface LevelScheme {
+  id: string;
+  names: LevelNames;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * O vocabulário com quantos NoteOns o usam. A contagem não é enfeite: é o número
+ * que decide se dá para apagá-lo, então precisa vir junto da lista que o desenha
+ * — mesmo desenho de `WorkspaceSummary`.
+ */
+export interface LevelSchemeSummary extends LevelScheme {
+  noteonCount: number;
+}
+
+/**
  * Modos de leitura do mesmo NoteOn: `outline` escreve a estrutura, `check`
  * acompanha o que já foi feito. Não existe terceiro modo, e o modo é
  * propriedade do NoteOn, não da sessão (RULE-check-06).
@@ -98,6 +132,8 @@ export interface NoteOn {
   coverPath: string;
   /** Workspace em que este NoteOn mora. Nunca vazio depois da migração 5. */
   workspaceId: string;
+  /** Vocabulário dos níveis deste NoteOn. Nunca vazio depois da migração 6. */
+  levelSchemeId: string;
   /** 0 normal · 1 destaque · 2 super destaque. */
   highlight: HighlightLevel;
   /** Rótulo próprio deste NoteOn. Vazio = usa o padrão do nível (RULE-highlight-04). */

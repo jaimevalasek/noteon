@@ -4,9 +4,17 @@ import { validateNoteOn } from '../../../shared/validation/noteon.js';
 import { validateHighlight } from '../../../shared/validation/highlight.js';
 import { validateViewMode } from '../../../shared/validation/viewMode.js';
 import { validateWorkspaceTarget } from '../../../shared/validation/workspace.js';
-import type { NoteOn, NoteOnCatalog, NoteOnSummary, OutlineNode } from '../../../shared/types.js';
+import { validateLevelSchemeTarget } from '../../../shared/validation/levelScheme.js';
+import type {
+  LevelSchemeSummary,
+  NoteOn,
+  NoteOnCatalog,
+  NoteOnSummary,
+  OutlineNode
+} from '../../../shared/types.js';
 import { listOutline } from '../repositories/outlineRepository.js';
 import { listTiers } from '../repositories/highlightRepository.js';
+import { findScheme, firstSchemeId, listSchemes } from '../repositories/levelSchemeRepository.js';
 import {
   findWorkspace,
   firstWorkspaceId,
@@ -17,9 +25,11 @@ import {
   findNoteOn,
   findNoteOnSummary,
   insertNoteOn,
+  lastSchemeIdIn,
   listNoteOns,
   updateHighlight,
   updateNoteOn,
+  updateNoteOnLevelScheme,
   updateNoteOnWorkspace,
   updateViewMode
 } from '../repositories/noteonRepository.js';
@@ -37,6 +47,17 @@ const nowIso = () => new Date().toISOString();
 function resolveWorkspaceId(db: Database, requested?: string | null): string {
   if (requested && findWorkspace(db, requested)) return requested;
   return firstWorkspaceId(db) ?? '';
+}
+
+/**
+ * O vocabulário com que um NoteOn nasce dentro de um workspace: o do último
+ * NoteOn mexido ali, e o primeiro do app quando o workspace ainda está vazio.
+ *
+ * Não é fallback silencioso — o NoteOn devolvido carrega o `levelSchemeId`
+ * resolvido, e é ele que a estrutura adota.
+ */
+function inheritedLevelSchemeId(db: Database, workspaceId: string): string {
+  return lastSchemeIdIn(db, workspaceId) ?? firstSchemeId(db) ?? '';
 }
 
 /**
@@ -100,10 +121,36 @@ export function getSummary(db: Database, id: string): NoteOnSummary {
 export interface NoteOnWithOutline {
   noteon: NoteOnSummary;
   nodes: OutlineNode[];
+  /**
+   * Todos os vocabulários, para o popover do rótulo abrir sem ir ao servidor.
+   *
+   * Vêm na mesma resposta pelo motivo que já traz os níveis de destaque junto do
+   * catálogo (AC-highlight-18): sem eles aqui, a estrutura pintaria com o nome
+   * do nível ainda desconhecido e se corrigiria depois, à vista do autor.
+   */
+  schemes: LevelSchemeSummary[];
 }
 
 export function getNoteOnWithOutline(db: Database, id: string): NoteOnWithOutline {
-  return { noteon: getSummary(db, id), nodes: listOutline(db, id) };
+  return { noteon: getSummary(db, id), nodes: listOutline(db, id), schemes: listSchemes(db) };
+}
+
+/**
+ * Troca o vocabulário dos níveis do NoteOn e devolve o envelope inteiro — o
+ * mesmo de `setViewMode`, para a página reusar `applyOutline` e repintar rótulo,
+ * placeholders e `aria-label` numa interação só.
+ */
+export function setLevelScheme(db: Database, id: string, payload: unknown): NoteOnWithOutline {
+  if (!findNoteOn(db, id)) throw notFound('NoteOn não encontrado.');
+
+  const result = validateLevelSchemeTarget(payload);
+  if (!result.ok) throw validationFailed(result.errors);
+
+  const target = findScheme(db, result.value.levelSchemeId);
+  if (!target) throw notFound('Vocabulário não encontrado.');
+
+  updateNoteOnLevelScheme(db, id, target.id);
+  return getNoteOnWithOutline(db, id);
 }
 
 /**
@@ -138,7 +185,11 @@ export function create(db: Database, payload: unknown): NoteOn {
   );
   if (!workspaceId) throw notFound('Nenhum workspace para receber o NoteOn.');
 
-  return insertNoteOn(db, { ...result.value, workspaceId }, nowIso());
+  return insertNoteOn(
+    db,
+    { ...result.value, workspaceId, levelSchemeId: inheritedLevelSchemeId(db, workspaceId) },
+    nowIso()
+  );
 }
 
 export function rename(db: Database, id: string, payload: unknown): NoteOnSummary {

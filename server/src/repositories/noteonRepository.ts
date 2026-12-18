@@ -11,6 +11,7 @@ interface NoteOnRow {
   title: string;
   cover_path: string;
   workspace_id: string;
+  level_scheme_id: string;
   highlight: number;
   highlight_label: string;
   view_mode: string;
@@ -28,6 +29,7 @@ function toNoteOn(row: NoteOnRow): NoteOn {
     title: row.title,
     coverPath: row.cover_path,
     workspaceId: row.workspace_id,
+    levelSchemeId: row.level_scheme_id,
     highlight: row.highlight as HighlightLevel,
     highlightLabel: row.highlight_label,
     viewMode: row.view_mode as ViewMode,
@@ -127,22 +129,41 @@ export function findNoteOn(db: Database, id: string): NoteOn | null {
   return row ? toNoteOn(row) : null;
 }
 
+/**
+ * O vocabulário do último NoteOn mexido neste workspace.
+ *
+ * NoteOn novo nasce com ele em vez de com o padrão do app: quem está montando o
+ * quinto livro de uma gaveta de livros não devia ter de escolher `Capítulo`
+ * cinco vezes. Workspace vazio devolve `null`, e quem chama cai no primeiro
+ * vocabulário.
+ */
+export function lastSchemeIdIn(db: Database, workspaceId: string): string | null {
+  const row = db.get<{ level_scheme_id: string }>(
+    `SELECT level_scheme_id FROM noteons
+      WHERE workspace_id = ? AND level_scheme_id <> ''
+      ORDER BY updated_at DESC, rowid DESC`,
+    [workspaceId]
+  );
+  return row?.level_scheme_id ?? null;
+}
+
 export function insertNoteOn(
   db: Database,
-  input: { title: string; coverPath: string; workspaceId: string },
+  input: { title: string; coverPath: string; workspaceId: string; levelSchemeId: string },
   now: string
 ): NoteOn {
   const id = randomUUID();
   db.run(
-    `INSERT INTO noteons (id, title, cover_path, workspace_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, input.title, input.coverPath, input.workspaceId, now, now]
+    `INSERT INTO noteons (id, title, cover_path, workspace_id, level_scheme_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, input.title, input.coverPath, input.workspaceId, input.levelSchemeId, now, now]
   );
   return {
     id,
     title: input.title,
     coverPath: input.coverPath,
     workspaceId: input.workspaceId,
+    levelSchemeId: input.levelSchemeId,
     highlight: 0,
     highlightLabel: '',
     // O NoteOn nasce no modo Estrutura: quem nunca esteve em Check abre para
@@ -192,6 +213,16 @@ export function updateViewMode(db: Database, id: string, viewMode: ViewMode): vo
  */
 export function updateNoteOnWorkspace(db: Database, id: string, workspaceId: string): void {
   db.run('UPDATE noteons SET workspace_id = ? WHERE id = ?', [workspaceId, id]);
+}
+
+/**
+ * Troca o vocabulário dos níveis. `updated_at` fica intocado pelo mesmo motivo
+ * dos três acima: escolher como esta estrutura chama os níveis dela é decidir
+ * como ela se lê, não editar o conteúdo, e tocá-lo faria um NoteOn antigo fingir
+ * que foi editado hoje e reordenaria o catálogo por baixo do destaque.
+ */
+export function updateNoteOnLevelScheme(db: Database, id: string, levelSchemeId: string): void {
+  db.run('UPDATE noteons SET level_scheme_id = ? WHERE id = ?', [levelSchemeId, id]);
 }
 
 export function updateNoteOn(

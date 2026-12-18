@@ -44,6 +44,43 @@
   background: rgba(226, 93, 93, 0.1);
 }
 
+/* Revelada, a descrição é texto lido, não formulário: um card sem borda de
+   campo, com a mesma tipografia que o modo Check já usa para ela. O contorno só
+   aparece quando o ponteiro chega perto, dizendo que ali dá para entrar. */
+.cartao-descricao {
+  padding: var(--e-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-controle);
+  background: var(--tinta-2);
+  font: 400 14px/1.55 var(--font-corpo);
+  color: var(--giz-2);
+  /* O texto foi escrito com as quebras de linha do autor; elas são o conteúdo. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cartao-descricao:hover {
+  border-color: var(--linha-fraca);
+  background: var(--tinta-3);
+}
+
+.editar-descricao {
+  padding: 2px var(--e-2);
+  border-radius: 4px;
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fumaca);
+  transition: color 0.15s, background 0.15s;
+}
+
+.editar-descricao:hover {
+  color: var(--ouro);
+  background: var(--tinta-3);
+}
+
 .campo-descricao {
   resize: vertical;
   min-height: 62px;

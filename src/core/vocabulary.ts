@@ -31,6 +31,9 @@ export const VOCABULARY = {
   check: 'Check',
   workspace: 'workspace',
   workspacePlural: 'workspaces',
+  /** O conjunto de nomes dos três níveis. "Esquema" não se lê em interface. */
+  levelScheme: 'vocabulário',
+  levelSchemePlural: 'vocabulários',
   module: 'Módulo',
   item: 'Item',
   subitem: 'Subitem',
@@ -40,7 +43,14 @@ export const VOCABULARY = {
   cover: 'Capa'
 } as const;
 
-/** Nome de cada nível, indexado pela profundidade da linha (0, 1, 2). */
+/**
+ * Nome de cada nível, indexado pela profundidade da linha (0, 1, 2).
+ *
+ * É o **padrão** do produto, não mais a única resposta: cada NoteOn escolhe o
+ * vocabulário dele, e o banco nasce com este como primeiro. Aqui ele continua
+ * valendo para o estado em que a tela ainda não recebeu os vocabulários do
+ * servidor — esqueleto de carregamento e primeiro render.
+ */
 export const LEVEL_NAMES = [VOCABULARY.module, VOCABULARY.item, VOCABULARY.subitem] as const;
 
 export const COPY = {
@@ -78,7 +88,7 @@ export const COPY = {
         ? `A estrutura inteira vai junto: ${total} linha${total === 1 ? '' : 's'} com descrições e mídias. Esta ação não pode ser desfeita.`
         : 'Este NoteOn ainda não tem nenhuma linha. Esta ação não pode ser desfeita.',
     deleteConfirm: 'Apagar NoteOn',
-    created: 'NoteOn criado. Comece pelo primeiro módulo',
+    created: 'NoteOn criado. Comece pela primeira linha',
     renamed: 'NoteOn renomeado',
     deleted: 'NoteOn apagado',
     notFoundTitle: 'Este NoteOn não existe mais',
@@ -178,9 +188,13 @@ export const COPY = {
   },
   outline: {
     emptyTitle: 'Estrutura em branco',
-    emptyBody:
-      'A estrutura é uma lista só, de cima para baixo: cada Módulo é uma parte do curso, cada Item é uma aula dentro dele e cada Subitem é um detalhe da aula. Escreva o primeiro Módulo para começar.',
-    createFirst: 'Escrever o primeiro Módulo',
+    /**
+     * O texto fala o vocabulário **deste** NoteOn. Fixar `Módulo` aqui faria a
+     * tela vazia de um livro explicar a estrutura com a palavra de um curso.
+     */
+    emptyBody: (levels: readonly string[]) =>
+      `A estrutura é uma lista só, de cima para baixo: cada ${levels[0]} é uma parte do conteúdo, cada ${levels[1]} está dentro dele e cada ${levels[2]} é um detalhe do ${levels[1]}. Escreva o primeiro ${levels[0]} para começar.`,
+    createFirst: (level: string) => `Escrever o primeiro ${level}`,
     addLine: 'nova linha',
     addBelow: (level: string, line: string) => `Escrever um ${level} abaixo do ${level} ${line}`,
     addBelowTitle: 'Escrever uma linha logo abaixo desta, no mesmo nível (Enter)',
@@ -205,6 +219,9 @@ export const COPY = {
     addDescriptionTitle: 'Escrever a descrição desta linha',
     showDescription: 'mostrar descrição',
     hideDescription: 'esconder descrição',
+    editDescriptionLabel: 'editar descrição',
+    editDescription: (level: string, line: string) => `Editar a descrição do ${level} ${line}`,
+    editDescriptionTitle: 'Abrir o campo para escrever (duplo clique no texto)',
     deleteDescriptionLabel: 'apagar descrição',
     deleteDescription: (level: string, line: string) => `Apagar a descrição do ${level} ${line}`,
     descriptionPlaceholder: (level: string) => `O que este ${level} explica em detalhe`,
@@ -240,6 +257,66 @@ export const COPY = {
       `Este NoteOn chegou às ${max} linhas. Quebre o curso em dois NoteOns.`
   },
   /**
+   * Vocabulário dos níveis: como **este** NoteOn chama o nível 0, o 1 e o 2.
+   *
+   * A palavra do produto é **vocabulário**, e não "esquema" nem "conjunto": o
+   * autor não está configurando um modelo de dados, está escolhendo como o
+   * material dele se chama.
+   */
+  levels: {
+    /** Nome acessível da etiqueta que abre o popover, na própria linha. */
+    picker: (level: string) => `Vocabulário dos níveis: ${level}. Trocar`,
+    pickerTitle: 'Trocar como este NoteOn chama os níveis da estrutura',
+    /** A lista dentro do popover; o rótulo do grupo diz o que ela oferece. */
+    listLabel: 'Vocabulários dos níveis',
+    /** Como um vocabulário se lê numa linha do popover: os três nomes. */
+    option: (levels: readonly string[]) => levels.join(' · '),
+    current: 'em uso neste NoteOn',
+    manage: 'Gerenciar nomes…',
+    manageTitle: 'Criar, renomear e apagar vocabulários',
+
+    formTitle: 'Vocabulários dos níveis',
+    formBody:
+      'Cada vocabulário nomeia os três níveis da estrutura de uma vez. Renomear alcança todo NoteOn que o usa — o NoteOn guarda o vocabulário, nunca uma cópia do texto.',
+    /** O nível é contado de 1 na tela: "Nível 0" não se lê em interface. */
+    nameField: (position: number, names: readonly string[]) =>
+      `Nome do nível ${position} do vocabulário ${names.join(' · ')}`,
+    namePlaceholder: (position: number) => `Nível ${position}`,
+    /**
+     * O rótulo visível é curto porque a ação é de **uma** linha e ela repete em
+     * todas; o nome acessível é que diz qual vocabulário está sendo gravado, já
+     * que "gravar" seis vezes seguidas não distingue nada no leitor de tela.
+     */
+    save: 'gravar',
+    saveField: (names: readonly string[]) => `Gravar o vocabulário ${names.join(' · ')}`,
+    removeField: (names: readonly string[]) => `Apagar o vocabulário ${names.join(' · ')}`,
+
+    create: '+ vocabulário',
+    createTitle: 'Criar um vocabulário novo para outro tipo de material',
+    /** O que a linha nova propõe: nomes neutros, para o autor sobrescrever. */
+    createNames: ['Parte', 'Seção', 'Nota'] as readonly string[],
+
+    remove: 'apagar',
+    removeTitleShort: 'Apagar este vocabulário',
+    /**
+     * Só vocabulário sem uso é apagável, então o botão desabilitado precisa
+     * dizer o que falta — um botão morto sem motivo é o que faz o autor achar
+     * que o app quebrou.
+     */
+    removeBlocked: (total: number) =>
+      `${total === 1 ? 'Um NoteOn usa' : `${total} NoteOns usam`} este vocabulário. Troque o vocabulário ${total === 1 ? 'dele' : 'deles'} antes de apagá-lo`,
+    removeLastTitle: 'Este é o único vocabulário',
+    removeTitle: (names: readonly string[]) => `Apagar o vocabulário "${names.join(' · ')}"?`,
+    removeConsequence:
+      'Nenhum NoteOn o usa, então nenhuma estrutura muda. Esta ação não pode ser desfeita.',
+    removeConfirm: 'Apagar vocabulário',
+
+    /** Ações nomeadas na faixa de erro, no infinitivo, como as da estrutura. */
+    pickAction: 'trocar o vocabulário deste NoteOn',
+    saveAction: 'gravar os vocabulários',
+    removeAction: 'apagar este vocabulário'
+  },
+  /**
    * Modo Check: a segunda leitura da mesma estrutura. **Check** é a palavra do
    * autor e entra como está; **Estrutura** é o modo de hoje, e os dois nomeiam
    * leituras da mesma lista, então precisam ler como par.
@@ -254,8 +331,8 @@ export const COPY = {
     box: (level: string, line: string, title: string) =>
       title ? `Marcar o ${level} ${line}: ${title}` : `Marcar o ${level} ${line}`,
     emptyTitle: 'Nada para acompanhar ainda',
-    emptyBody:
-      'Este NoteOn não tem nenhuma linha, então não há o que marcar. Volte ao modo Estrutura e escreva o primeiro Módulo.',
+    emptyBody: (level: string) =>
+      `Este NoteOn não tem nenhuma linha, então não há o que marcar. Volte ao modo Estrutura e escreva o primeiro ${level}.`,
     emptyAction: 'Ir para o modo Estrutura',
     /** Ações nomeadas na faixa de erro, no infinitivo, como as da estrutura. */
     saveAction: 'gravar a marcação desta linha',

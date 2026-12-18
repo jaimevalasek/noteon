@@ -7,6 +7,10 @@
   column-gap: var(--e-4);
 }
 
+.outline-navigation .voltar {
+  min-height: 24px;
+}
+
 .cabecalho-estrutura {
   display: flex;
   align-items: baseline;
@@ -89,10 +93,13 @@
   padding-left: var(--e-14);
 }
 
+/* A largura cabe o nome mais longo que o vocabulário aceita: 10 caracteres dão
+   74px de texto, mais 16px do respiro e da seta da etiqueta. Com os 62px de
+   antes só cabia `MÓDULO`, e `CAPÍTULO` já vazava por cima do título. */
 .linha-controles-nivel {
   flex: none;
   padding-top: 7px;
-  width: 62px;
+  width: 96px;
 }
 
 .rotulo-nivel {
@@ -316,8 +323,16 @@
 }
 
 @media (max-width: 900px) {
+  /* No estreito a coluna encolhe, mas não abaixo do nome: a etiqueta é o que
+     diz o nível, e uma etiqueta cortada não diz nada. */
   .linha-controles-nivel {
-    width: 46px;
+    width: 76px;
+  }
+
+  /* A seta sai: sem ponteiro não há hover para revelá-la, e ela custaria 10px
+     dos que o nome precisa. O toque continua abrindo o popover. */
+  .seta-vocabulario {
+    display: none;
   }
 
   .linha-estrutura[data-level='1'],

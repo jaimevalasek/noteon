@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { COPY, LEVEL_NAMES } from '../../core/vocabulary';
 import { NODE_TITLE_MAX_LENGTH } from '../../../shared/validation/outline';
+import { LevelNamePicker } from './LevelNamePicker';
 import { LineStylePicker } from './LineStylePicker';
 import { LineDescription } from './LineDescription';
 import { LineMedia } from './LineMedia';
@@ -22,6 +23,8 @@ export interface OutlineLineActions {
   onMoveUp(index: number): void;
   onMoveDown(index: number): void;
   onRemove(index: number): void;
+  onLevelSchemePick(levelSchemeId: string): void;
+  onManageLevelSchemes(): void;
   onDescriptionToggle(nodeId: string, open: boolean): void;
   onDescriptionChange(nodeId: string, description: string): void;
   onDescriptionDelete(nodeId: string): void;
@@ -36,6 +39,12 @@ export interface OutlineLineProps {
   index: number;
   /** Número de leitura da linha: `2` para Item, `2.1` para Subitem. */
   number: string;
+  /**
+   * Nome de cada nível neste NoteOn, indexado por `depth`. Vem pronto da página,
+   * num array só para a lista inteira: resolvê-lo por linha faria 300 buscas na
+   * mesma lista de vocabulários a cada render.
+   */
+  levelNames: readonly string[];
   canIndent: boolean;
   canOutdent: boolean;
   canMoveUp: boolean;
@@ -81,6 +90,7 @@ function OutlineLineComponent({
   node,
   index,
   number,
+  levelNames,
   canIndent,
   canOutdent,
   canMoveUp,
@@ -98,7 +108,7 @@ function OutlineLineComponent({
   // Digitando: os controles saem da frente do cursor até o mouse se mexer.
   const [typing, setTyping] = useState(false);
   const line = index + 1;
-  const levelName = LEVEL_NAMES[node.depth] ?? LEVEL_NAMES[0];
+  const levelName = levelNames[node.depth] ?? levelNames[0] ?? LEVEL_NAMES[0];
   const hasDescription = node.description.trim() !== '';
 
   /**
@@ -150,12 +160,23 @@ function OutlineLineComponent({
       onMouseMove={typing ? () => setTyping(false) : undefined}
     >
       <div className="linha-controles-nivel">
-        {/* O Módulo é a seção e continua nomeado; Item e Subitem são numerados
-            dentro dela, que é como se lê o sumário de um curso. O leitor de
-            tela ouve nível e número pelo `aria-label` da própria linha. */}
-        <span className={`rotulo-nivel${node.depth ? ' numero-linha' : ''}`} aria-hidden="true">
-          {node.depth === 0 ? levelName : number}
-        </span>
+        {/* O nível 0 é a seção e continua nomeado; os de baixo são numerados
+            dentro dela, que é como se lê um sumário. O leitor de tela ouve
+            nível e número pelo `aria-label` da própria linha.
+            O nome é também o controle que o troca: é a palavra que o autor
+            quer mudar, então é nela que ele clica (`LevelNamePicker`). */}
+        {node.depth === 0 ? (
+          <LevelNamePicker
+            name={levelName}
+            line={line}
+            onPick={actions.onLevelSchemePick}
+            onManage={actions.onManageLevelSchemes}
+          />
+        ) : (
+          <span className="rotulo-nivel numero-linha" aria-hidden="true">
+            {number}
+          </span>
+        )}
       </div>
 
       <div

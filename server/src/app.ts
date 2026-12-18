@@ -2,6 +2,7 @@ import express from 'express';
 import type { Express, Router } from 'express';
 import { errorHandler, notFound } from './http/errors.js';
 import { highlightTierRoutes } from './routes/highlightTiers.js';
+import { levelSchemeRoutes } from './routes/levelSchemes.js';
 import { mediaRoutes } from './routes/media.js';
 import { noteonRoutes } from './routes/noteons.js';
 import { platformRoutes } from './routes/platform.js';
@@ -15,6 +16,7 @@ const API_ROUTERS: Router[] = [
   workspaceRoutes,
   noteonRoutes,
   highlightTierRoutes,
+  levelSchemeRoutes,
   mediaRoutes
 ];
 

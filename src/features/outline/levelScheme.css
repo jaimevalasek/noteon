@@ -1,0 +1,217 @@
+/* Vocabulário dos níveis. A etiqueta continua sendo tipografia de sumário: o
+   que a torna um controle é uma seta de 7px que só aparece quando o autor
+   chega perto dela. Nada de caixa de seleção do sistema no meio da estrutura. */
+
+.vocabulario-nivel {
+  position: relative;
+}
+
+.etiqueta-nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 3px;
+  margin-left: -3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  /* A etiqueta herda `.rotulo-nivel`: fonte, caixa alta e espaçamento continuam
+     os mesmos de antes de ela virar botão. */
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  /* Nome nunca quebra no meio da palavra: `MÓDUL / O` em duas linhas é pior do
+     que um nome que avança alguns pixels sobre o respiro da coluna. O teto de
+     `LEVEL_NAME_MAX_LENGTH` é o que garante que ele caiba. */
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.etiqueta-nivel:hover,
+.etiqueta-nivel[aria-expanded='true'] {
+  background: var(--tinta-3);
+  border-color: var(--linha);
+}
+
+/* A seta é o convite, e ela não reserva espaço quando some: sem isto a etiqueta
+   dançaria 10px para o lado a cada passagem do mouse pela linha. */
+.seta-vocabulario {
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.etiqueta-nivel:hover .seta-vocabulario,
+.etiqueta-nivel:focus-visible .seta-vocabulario,
+.etiqueta-nivel[aria-expanded='true'] .seta-vocabulario {
+  opacity: 1;
+}
+
+.popover-vocabulario {
+  position: absolute;
+  top: calc(100% + var(--e-1));
+  left: -3px;
+  z-index: 50;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--e-1);
+  border: 1px solid var(--linha-2);
+  border-radius: var(--r-cartao);
+  background: var(--tinta-2);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.opcao-vocabulario {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  padding: var(--e-2);
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  /* O popover lista nomes, não etiquetas: caixa alta aqui deixaria três nomes
+     lado a lado ilegíveis. */
+  font: 400 13px var(--font-corpo);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--giz-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.opcao-vocabulario:hover {
+  background: var(--tinta-3);
+  color: var(--giz);
+}
+
+/* A marca reserva a coluna em todas as linhas: sem ela os nomes saltariam para
+   a esquerda em toda opção que não é a corrente. */
+.marca-vocabulario {
+  flex: none;
+  width: 12px;
+  color: var(--ouro);
+  font: 500 11px var(--font-dados);
+}
+
+.nomes-vocabulario {
+  min-width: 0;
+}
+
+.opcao-vocabulario[data-current='true'] .nomes-vocabulario {
+  color: var(--giz);
+}
+
+/* Gerenciar é outra coisa que escolher: separa por linha, e fala baixo. */
+.gerenciar-vocabulario {
+  margin-top: var(--e-1);
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--linha-fraca);
+  border-radius: 0 0 6px 6px;
+  font: 500 11px var(--font-dados);
+  letter-spacing: 0.06em;
+  color: var(--fumaca);
+}
+
+.gerenciar-vocabulario:hover {
+  color: var(--ouro);
+}
+
+/* --- A área de gerenciamento, dentro do modal do design system --- */
+
+.lista-vocabularios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  margin-bottom: var(--e-3);
+}
+
+.vocabulario-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+  padding: var(--e-2);
+  border: 1px solid var(--linha-fraca);
+  border-radius: var(--r-controle);
+}
+
+.vocabulario-linha.invalido {
+  border-color: var(--perigo);
+}
+
+/* Os três nomes lado a lado: eles se leem como um conjunto, e empilhá-los faria
+   cada vocabulário ocupar a altura de um formulário inteiro.
+
+   A base larga é o que impede o pior caso: quando o botão de gravar aparece na
+   linha que está sendo editada, os campos **quebram para a linha inteira** em
+   vez de encolher. Espremidos em três colunas de 50px, o autor digitaria sem
+   conseguir ler o que escreveu. */
+.vocabulario-campos {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e-2);
+}
+
+.campo-nome-nivel {
+  min-width: 0;
+  padding: 5px var(--e-2);
+  font: 400 13px var(--font-corpo);
+  border-color: var(--linha-fraca);
+}
+
+.vocabulario-acoes {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.gravar-vocabulario,
+.apagar-vocabulario,
+.criar-vocabulario {
+  padding: 4px var(--e-2);
+  font: 500 10px var(--font-dados);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Apagar perde conteúdo: fala na cor do perigo, como `apagar-descricao`. */
+.apagar-vocabulario:not(:disabled) {
+  color: var(--perigo);
+  opacity: 0.75;
+}
+
+.apagar-vocabulario:not(:disabled):hover {
+  opacity: 1;
+  background: rgba(226, 93, 93, 0.1);
+}
+
+.vocabulario-linha .erro-campo {
+  flex-basis: 100%;
+}
+
+.criar-vocabulario {
+  align-self: flex-start;
+  color: var(--fumaca);
+}
+
+.criar-vocabulario:not(:disabled):hover {
+  color: var(--ouro);
+}
+
+@media (max-width: 700px) {
+  /* No estreito os três campos empilham: espremidos em três colunas nenhum
+     nome inteiro caberia, e o autor editaria às cegas. */
+  .vocabulario-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

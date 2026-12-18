@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { api } from './api';
-import type { NoteOnSummary, OutlineNode } from '../../shared/types';
+import type { LevelSchemeSummary, NoteOnSummary, OutlineNode } from '../../shared/types';
 
 export interface NoteOnPayload {
   noteon: NoteOnSummary;
   nodes: OutlineNode[];
+  /** Ausente numa resposta que não os carrega: a lista guardada continua valendo. */
+  schemes?: LevelSchemeSummary[];
 }
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -39,6 +41,29 @@ function adoptNodes(current: OutlineNode[], incoming: OutlineNode[]): OutlineNod
 }
 
 /**
+ * Adota os vocabulários preservando a lista quando nada mudou, pelo mesmo motivo
+ * de `adoptNodes`: eles chegam em **toda** resposta de escrita, e trocar a
+ * identidade do array a cada tecla digitada faria a etiqueta de cada linha de
+ * nível 0 repintar junto (AC-noteon-37).
+ */
+function adoptSchemes(
+  current: LevelSchemeSummary[],
+  incoming: LevelSchemeSummary[]
+): LevelSchemeSummary[] {
+  if (current.length !== incoming.length) return incoming;
+  const same = incoming.every((scheme, index) => {
+    const previous = current[index];
+    return (
+      previous &&
+      previous.id === scheme.id &&
+      previous.noteonCount === scheme.noteonCount &&
+      previous.names.every((name, level) => name === scheme.names[level])
+    );
+  });
+  return same ? current : incoming;
+}
+
+/**
  * O NoteOn aberto e a estrutura dele. O nome diz exatamente isso desde que o
  * catálogo ganhou workspaces de verdade: um `useWorkspace` aqui seria lido como
  * "o workspace ativo", que é outra coisa e mora no catálogo.
@@ -47,6 +72,8 @@ interface OpenNoteOnState {
   /** NoteOn aberto no momento — o que a estrutura e a barra superior leem. */
   noteon: NoteOnSummary | null;
   nodes: OutlineNode[];
+  /** Vocabulários gravados, para o popover do rótulo abrir sem ir ao servidor. */
+  schemes: LevelSchemeSummary[];
   status: LoadStatus;
   error: unknown;
   /** Carrega o NoteOn e a estrutura dele. */
@@ -57,12 +84,15 @@ interface OpenNoteOnState {
   applyOutline(payload: NoteOnPayload): void;
   /** Troca a lista de linhas localmente, sem tocar no NoteOn. */
   setNodes(nodes: OutlineNode[]): void;
+  /** Adota a lista de vocabulários que a área de gerenciamento acabou de gravar. */
+  setSchemes(schemes: LevelSchemeSummary[]): void;
   clear(): void;
 }
 
 export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
   noteon: null,
   nodes: [],
+  schemes: [],
   status: 'idle',
   error: null,
 
@@ -70,9 +100,15 @@ export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
     set({ status: 'loading', error: null });
     try {
       const payload = await api.get<NoteOnPayload>(`/api/noteons/${noteonId}`);
-      set({ noteon: payload.noteon, nodes: payload.nodes, status: 'ready', error: null });
+      set({
+        noteon: payload.noteon,
+        nodes: payload.nodes,
+        schemes: payload.schemes ?? [],
+        status: 'ready',
+        error: null
+      });
     } catch (error) {
-      set({ noteon: null, nodes: [], status: 'error', error });
+      set({ noteon: null, nodes: [], schemes: [], status: 'error', error });
     }
   },
 
@@ -81,7 +117,13 @@ export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
     if (!current) return;
     try {
       const payload = await api.get<NoteOnPayload>(`/api/noteons/${current.id}`);
-      set({ noteon: payload.noteon, nodes: payload.nodes, status: 'ready', error: null });
+      set({
+        noteon: payload.noteon,
+        nodes: payload.nodes,
+        schemes: payload.schemes ?? [],
+        status: 'ready',
+        error: null
+      });
     } catch (error) {
       set({ status: 'error', error });
     }
@@ -91,6 +133,10 @@ export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
     set((state) => ({
       noteon: payload.noteon,
       nodes: adoptNodes(state.nodes, payload.nodes),
+      // Resposta sem vocabulários é escrita otimista montada na própria tela
+      // (`setViewMode`, `setChecked`): ela não sabe deles, e engoli-los aqui
+      // apagaria o popover de toda linha até a próxima leitura do servidor.
+      schemes: payload.schemes ? adoptSchemes(state.schemes, payload.schemes) : state.schemes,
       status: 'ready',
       error: null
     }));
@@ -100,7 +146,11 @@ export const useOpenNoteOn = create<OpenNoteOnState>((set, get) => ({
     set({ nodes });
   },
 
+  setSchemes(schemes) {
+    set((state) => ({ schemes: adoptSchemes(state.schemes, schemes) }));
+  },
+
   clear() {
-    set({ noteon: null, nodes: [], status: 'idle', error: null });
+    set({ noteon: null, nodes: [], schemes: [], status: 'idle', error: null });
   }
 }));
