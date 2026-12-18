@@ -15,6 +15,6 @@
   "runtime": "node",
   "slug": "noteon",
   "stack": "split",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "webview_target": "frontend"
 }

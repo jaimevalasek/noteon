@@ -1,14 +1,14 @@
 {
   "name": "noteon",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Autoria de estrutura de curso — app do AIOSON Play",
   "scripts": {
     "dev": "concurrently --names backend,frontend --prefix-colors blue,magenta \"pnpm:dev:server\" \"pnpm:dev:web\"",
     "dev:server": "tsx watch server/src/main.ts",
     "dev:web": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && tsc -p server/tsconfig.json && vite build",
+    "build": "tsc --noEmit -p tsconfig.json && tsc -p server/tsconfig.json && node scripts/copy-schema.mjs && vite build",
     "start": "concurrently --names backend,frontend --prefix-colors blue,magenta \"pnpm:start:server\" \"pnpm:start:web\"",
     "start:server": "node server/dist/server/src/main.js",
     "start:web": "vite preview",

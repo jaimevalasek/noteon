@@ -1,0 +1,15 @@
+{
+  "slug": "noteon",
+  "name": "NoteOn",
+  "version": "0.1.1",
+  "description": "Autoria da estrutura do curso: módulos, itens e subitens com estilo, descrição e mídia por linha.",
+  "summary": "Estrutura de curso em outline: módulos, itens e subitens com estilo, descrição, mídia e modo Check.",
+  "purpose": "Dar ao criador de curso um lugar só para desenhar a estrutura antes de gravar: workspaces com vários NoteOns, outline hierárquico com vocabulário de níveis próprio, destaque e descrição por linha, mídia de apoio e modo Check para acompanhar o que já ficou pronto.",
+  "category": "produtividade",
+  "tags": ["curso", "conteudo", "outline", "estrutura", "roteiro", "educacao"],
+  "permissions_note": "Roda 100% local: os dados ficam num SQLite dentro da pasta do app (data/), e a mídia enviada fica em data/media. Não envia nada para fora.",
+  "build_command": "npm run build",
+  "runtime": "node",
+  "has_api": true,
+  "_listing_todo": "Preencha quando tiver: \"icon\" (URL http(s) 128x128), \"screenshots\" (lista de URLs), \"homepage_url\", \"support_email\", \"support_url\", \"privacy_url\"."
+}
