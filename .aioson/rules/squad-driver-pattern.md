@@ -3,7 +3,7 @@ name: squad-driver-pattern
 description: Territory boundaries and integration pattern for AIOSON squads — separates squad definitions (owned by @squad) from application driver code (owned by @dev)
 priority: 9
 version: 1.0.0
-agents: [dev, sheldon, pm, qa, architect]
+agents: [dev, sheldon, planner, qa]
 modes: [planning, executing]
 task_types: [squad-integration, driver]
 load_tier: trigger
@@ -34,21 +34,39 @@ Layer 2 — Driver (owned by @dev)
 |---|---|---|
 | `@squad` | `.aioson/squads/` | Application code (`src/`, `app/`, etc.) |
 | `@dev` | Application code | `.aioson/squads/` |
-| `@pm` | Implementation plan | Either layer |
-| `@architect` | `architecture.md` | Squad files or agent code |
+| `@planner` | Implementation plan | Either layer |
 
 ## Correct integration pattern
 
 The application service is a **driver** — loads the squad definition and sends it to the LLM. Never embeds prompts in code.
 
+The driver loads the **compiled bundle**, not the authoring files: `aioson squad:runtime . --squad=<slug>` writes `.aioson/squads/<slug>/runtime/bundle.json` with, per runtime agent, the clean system prompt (no frontmatter, no authoring comments), the `{{markers}}` it uses, its `modelTier` and the estimated tokens of the static prefix.
+
 ```javascript
-// CORRECT — driver consuming @squad definition
+// CORRECT — driver consuming the bundle @squad compiled
+const bundle = JSON.parse(fs.readFileSync('.aioson/squads/squad-greeting/runtime/bundle.json', 'utf-8'))
+const MODEL_BY_TIER = { fast: config.smallModel, balanced: config.defaultModel, powerful: config.largeModel }
+
+// The markers live in the system prompt (and its skills): every one gets a value,
+// a missing value is an error, never literal `{{name}}` text sent to the model.
+function fill(text, values) {
+  return text.replace(/\{\{\s*([\p{L}_][\p{L}\p{N}_.-]*)\s*\}\}/gu, (marker, name) => {
+    if (!Object.hasOwn(values, name)) throw new Error(`no value for ${marker}`)
+    return String(values[name])
+  })
+}
+
 class GreetingService {
-  async respond(message) {
-    const agentDef = fs.readFileSync(
-      '.aioson/squads/squad-greeting/agents/greeting-agent.md', 'utf-8'
-    )
-    return await llm.call({ system: agentDef, user: message })
+  async respond(message, values) {
+    const agent = bundle.agents.find((a) => a.id === 'greeting')
+    const prompt = [agent.system, ...agent.skills.map((s) => s.text)].join('\n')
+    const reply = await llm.call({
+      model: MODEL_BY_TIER[agent.modelTier],      // the tier the squad declared picks the model
+      system: fill(prompt, values),               // the text before the first marker is identical on every call, so the provider caches it
+      user: message                               // the customer's text goes last
+    })
+    usage.record('greeting', reply.usage)         // input, output and cached tokens per call
+    return reply
   }
 }
 
@@ -65,22 +83,23 @@ class GreetingService {
 
 **`@product` / `@sheldon`:** describe squad behavior and objective in PRDs — never literal prompts. Prompts are `@squad` territory.
 
-**Optional `@analyst` / `@architect`:** when asked one concrete squad-driver question, return this boundary to Product, Planner, Dev, or the dossier; do not create `architecture.md`:
+**`@planner`:** record this boundary in the implementation plan; do not create `architecture.md`:
 ```
-SquadRunner — loads definitions from .aioson/squads/ and executes via LLM API
-  dependencies: fs (read .md), llm-client (model call)
+SquadRunner — loads the runtime bundle from .aioson/squads/ and executes via LLM API
+  dependencies: fs (read bundle.json), llm-client (model call)
   no domain logic — only orchestrates loading and execution
 ```
+Sequence the phases in the same plan, never a second one:
+- Squad phases → `executor: @squad` (declares `driver` in the manifest and compiles the bundle)
+- Driver phases → `executor: @dev` with task "create SquadRunner that loads `.aioson/squads/{slug}/runtime/bundle.json`"
 
-**Optional `@pm`:** advise Planner on priority or release sequencing without creating a second implementation plan:
-- Squad phases → `executor: @squad`
-- Driver phases → `executor: @dev` with task "create SquadRunner that loads `.aioson/squads/{slug}/`"
+**`@dev`:** never write inline prompts. If a task requires creating/modifying files in `.aioson/squads/` — stop and redirect to `@squad`. The driver maps `modelTier` to a model, sends the system prompt (with its skills) first with every marker filled and nothing else changed — the text before the first marker stays identical between calls, so the provider can cache it — refuses a call with a marker it has no value for, and records the provider's usage per call. Add `aioson squad:runtime . --squad=<slug> --check` to the project's checks: it exits 1 when the bundle is older than the package.
 
-**`@dev`:** never write inline prompts. If a task requires creating/modifying files in `.aioson/squads/` — stop and redirect to `@squad`.
-
-**`@squad`:** read `implementation-plan` and `prd` before asking anything — context is already in artifacts.
+**`@squad`:** read `implementation-plan` and `prd` before asking anything — context is already in artifacts. Recompile the bundle after every change to a runtime agent (`.aioson/docs/squad/runtime-agents.md`).
 
 **`@qa`:** verify:
-- [ ] Squad services are drivers (load `.md`, never embed prompts)
+- [ ] Squad services are drivers (load the bundle, never embed prompts)
 - [ ] No agent prompt is hardcoded in application code
 - [ ] `.aioson/squads/` was not modified by `@dev`
+- [ ] `aioson squad:runtime . --squad=<slug> --check` exits 0
+- [ ] The model of each call follows the agent's `modelTier`, and usage is recorded per call
